@@ -77,6 +77,7 @@ function mapLog(r: RawLogRow): ActivityLogEntry {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
+  const [loadingData, setLoadingData] = useState(true);
   const [copied, setCopied] = useState(false);
   const [strategy, setStrategy] =
     useState<RoutingStrategy>("speed-availability");
@@ -104,13 +105,42 @@ export default function DashboardPage() {
   const [twoFAError, setTwoFAError] = useState<string | null>(null);
   const [twoFALoading, setTwoFALoading] = useState(false);
 
+  const selectTab = (tab: NavTab) => {
+    setActiveTab(tab);
+    localStorage.setItem("kinetix_active_tab", tab);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", tab);
+    window.history.replaceState({}, "", url.pathname + url.search);
+  };
+
   useEffect(() => {
     // Capture OAuth token from URL if redirected back from GitHub/Google callback
     const params = new URLSearchParams(window.location.search);
     const urlToken = params.get("token");
+    const validTabs: NavTab[] = [
+      "overview",
+      "pools",
+      "keys",
+      "routing",
+      "activity",
+      "playground",
+    ];
+    const urlTab = params.get("tab") as NavTab | null;
+    const savedTab = localStorage.getItem("kinetix_active_tab") as NavTab | null;
+    const initialTab =
+      urlTab && validTabs.includes(urlTab)
+        ? urlTab
+        : savedTab && validTabs.includes(savedTab)
+          ? savedTab
+          : "overview";
+    setActiveTab(initialTab);
+    localStorage.setItem("kinetix_active_tab", initialTab);
+
     if (urlToken) {
       localStorage.setItem("kinetix_session", urlToken);
-      window.history.replaceState({}, "", "/dashboard");
+      window.history.replaceState({}, "", `/dashboard?tab=${initialTab}`);
+    } else if (!urlTab) {
+      window.history.replaceState({}, "", `/dashboard?tab=${initialTab}`);
     }
 
     const storedToken = localStorage.getItem("kinetix_session");
@@ -140,7 +170,10 @@ export default function DashboardPage() {
       setAuthChecking(false);
     }
 
-    if (!CONTROL_API_URL) return;
+    if (!CONTROL_API_URL) {
+      setLoadingData(false);
+      return;
+    }
     let active = true;
 
     fetch(`${CONTROL_API_URL}/api/overview`, {
@@ -164,7 +197,10 @@ export default function DashboardPage() {
         if (Array.isArray(data.virtualKeys)) setVirtualKeys(data.virtualKeys);
         if (data.policy?.strategy) setStrategy(data.policy.strategy);
       })
-      .catch(() => setIsLiveApi(false));
+      .catch(() => setIsLiveApi(false))
+      .finally(() => {
+        if (active) setLoadingData(false);
+      });
 
     const sse = new EventSource(
       `${CONTROL_API_URL}/api/logs/stream?token=${encodeURIComponent(storedToken)}`
@@ -457,10 +493,35 @@ export default function DashboardPage() {
 
   if (authChecking) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#030712] text-slate-300">
+      <div className="relative min-h-screen w-full bg-[#f4f6fa] dark:bg-[#030712]">
         <AmbientBackground />
-        <div className="relative z-10 text-xs font-medium text-indigo-400">
-          Verifying session...
+        <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
+          <div className="hidden w-64 shrink-0 border-r border-slate-200 bg-white/80 p-5 dark:border-slate-800/80 dark:bg-[#0f172a]/80 lg:block">
+            <div className="h-8 w-36 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+            <div className="mt-8 space-y-2.5">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="h-10 w-full animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-800/70"
+                />
+              ))}
+            </div>
+          </div>
+          <div className="flex-1 space-y-6 p-6 sm:p-8">
+            <div className="space-y-2">
+              <div className="h-7 w-48 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
+              <div className="h-4 w-80 max-w-full animate-pulse rounded-lg bg-slate-200/70 dark:bg-slate-800/60" />
+            </div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-32 animate-pulse rounded-2xl border border-slate-200/80 bg-white/80 p-5 dark:border-slate-800 dark:bg-[#0f172a]/80"
+                />
+              ))}
+            </div>
+            <div className="h-64 animate-pulse rounded-2xl border border-slate-200/80 bg-white/80 dark:border-slate-800 dark:bg-[#0f172a]/80" />
+          </div>
         </div>
       </div>
     );
@@ -505,7 +566,7 @@ export default function DashboardPage() {
       <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
         <Sidebar
           activeTab={activeTab}
-          onSelectTab={setActiveTab}
+          onSelectTab={selectTab}
           providerCount={providerSummaries.length}
           user={user}
           onOpen2FA={open2FASetup}
@@ -544,19 +605,25 @@ export default function DashboardPage() {
               providers={providerSummaries}
               logs={logs}
               virtualKeys={virtualKeys}
+              loading={loadingData}
               totalKeysCount={keys.length}
               strategyLabel={strategy}
               view={activeTab === "activity" ? "activity" : "overview"}
-              onOpenPools={() => setActiveTab("pools")}
-              onOpenRouting={() => setActiveTab("routing")}
+              onOpenPools={() => selectTab("pools")}
+              onOpenRouting={() => selectTab("routing")}
             />
           )}
           {activeTab === "pools" && (
-            <ProviderPoolsView keys={keys} onDeleteKey={handleDeleteKey} />
+            <ProviderPoolsView
+              keys={keys}
+              loading={loadingData}
+              onDeleteKey={handleDeleteKey}
+            />
           )}
           {activeTab === "keys" && (
             <VirtualKeysView
               virtualKeys={virtualKeys}
+              loading={loadingData}
               gatewayUrl={GATEWAY_URL}
               onCreateKey={handleCreateVirtualKey}
               onToggleKey={handleToggleVirtualKey}

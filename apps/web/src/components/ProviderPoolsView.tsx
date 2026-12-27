@@ -6,6 +6,7 @@ import { KeyRound, Shield, Trash2 } from "lucide-react";
 
 interface ProviderPoolsViewProps {
   keys: ApiKeyPoolEntry[];
+  loading?: boolean;
   onDeleteKey: (id: string) => void;
 }
 
@@ -15,11 +16,13 @@ const FILTERS: Array<{ id: "all" | ProviderId; label: string }> = [
   { id: "cloudflare", label: "Cloudflare AI" },
   { id: "grok", label: "Grok (xAI)" },
   { id: "openrouter", label: "OpenRouter" },
+  { id: "nvidia", label: "NVIDIA NIM" },
   { id: "custom", label: "Custom" },
 ];
 
 export function ProviderPoolsView({
   keys,
+  loading = false,
   onDeleteKey,
 }: ProviderPoolsViewProps) {
   const [filter, setFilter] = useState<"all" | ProviderId>("all");
@@ -56,7 +59,25 @@ export function ProviderPoolsView({
         </div>
       </div>
 
-      {visibleKeys.length === 0 ? (
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-white/90 p-4 dark:border-slate-800/80 dark:bg-[#0f172a]/85"
+            >
+              <div className="flex items-center gap-3">
+                <div className="h-9 w-9 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="space-y-2">
+                  <div className="h-4 w-40 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-3 w-28 animate-pulse rounded bg-slate-200/80 dark:bg-slate-800/80" />
+                </div>
+              </div>
+              <div className="h-6 w-24 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+            </div>
+          ))}
+        </div>
+      ) : visibleKeys.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-slate-300 bg-white/85 p-10 text-center backdrop-blur-md dark:border-slate-800 dark:bg-[#0D111C]/60">
           <KeyRound className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-600" />
           <div className="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-300">

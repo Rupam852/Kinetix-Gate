@@ -17,6 +17,7 @@ import {
 
 interface VirtualKeysViewProps {
   virtualKeys: VirtualKeyEntry[];
+  loading?: boolean;
   gatewayUrl: string;
   onCreateKey: (name: string, rateLimitRpm: number) => Promise<string | null>;
   onToggleKey: (id: string, nextActive: boolean) => Promise<void>;
@@ -28,6 +29,7 @@ const APP_PRESETS = ["Support Chatbot", "Mobile App", "Cursor IDE", "Backend API
 
 export function VirtualKeysView({
   virtualKeys,
+  loading = false,
   gatewayUrl,
   onCreateKey,
   onToggleKey,
@@ -290,7 +292,25 @@ OPENAI_API_KEY=${apiKeyPlaceholder}`;
 
       {/* Existing Virtual Keys List */}
       <section className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0f172a]/90">
-        {virtualKeys.length === 0 ? (
+        {loading ? (
+          <div className="space-y-2.5">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="flex items-center justify-between rounded-xl border border-slate-200/90 bg-slate-50/85 px-4 py-3.5 dark:border-slate-800/80 dark:bg-[#141e36]/70"
+              >
+                <div className="space-y-2">
+                  <div className="h-4 w-36 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-3 w-48 animate-pulse rounded bg-slate-200/80 dark:bg-slate-800/80" />
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-7 w-20 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-7 w-16 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : virtualKeys.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-10 text-center dark:border-slate-800 dark:bg-[#141e36]/40">
             <KeyRound className="mx-auto mb-3 h-7 w-7 text-indigo-500/70" />
             <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">

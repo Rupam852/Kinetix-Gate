@@ -12,6 +12,7 @@ interface CommandCenterViewProps {
   providers: ProviderSummary[];
   logs: ActivityLogEntry[];
   virtualKeys?: VirtualKeyEntry[];
+  loading?: boolean;
   totalKeysCount: number;
   strategyLabel: string;
   view?: "overview" | "activity";
@@ -23,6 +24,7 @@ export function CommandCenterView({
   providers,
   logs,
   virtualKeys = [],
+  loading = false,
   view = "overview",
 }: CommandCenterViewProps) {
   const [showActivityDialog, setShowActivityDialog] = useState(false);
@@ -168,6 +170,41 @@ export function CommandCenterView({
       </div>
     );
   };
+
+  if (loading) {
+    return (
+      <div className="space-y-5">
+        {view === "overview" && (
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs dark:border-slate-800/80 dark:bg-[#0f172a]/90"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="h-3 w-24 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-4 w-14 animate-pulse rounded-full bg-slate-200 dark:bg-slate-800" />
+                </div>
+                <div className="mt-4 h-8 w-20 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+                <div className="mt-3 h-3 w-32 animate-pulse rounded bg-slate-200/80 dark:bg-slate-800/80" />
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs dark:border-slate-800/80 dark:bg-[#0f172a]/90">
+          <div className="h-5 w-40 animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800" />
+          <div className="mt-4 space-y-2.5">
+            {[1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="h-14 animate-pulse rounded-xl bg-slate-100 dark:bg-[#141e36]"
+              />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">
