@@ -56,23 +56,32 @@ export function Sidebar({
   providerCount,
 }: SidebarProps) {
   return (
-    <aside className="relative z-10 flex w-full shrink-0 flex-col justify-between border-b border-slate-200/80 bg-white/80 px-4 py-5 backdrop-blur-xl dark:border-slate-800/70 dark:bg-[#0B0F1A]/80 lg:w-64 lg:border-r lg:border-b-0">
-      <div className="space-y-6">
+    <aside className="relative z-10 flex w-full shrink-0 flex-col justify-between border-b border-slate-200/80 bg-white/80 px-4 py-3.5 backdrop-blur-xl dark:border-slate-800/70 dark:bg-[#0B0F1A]/80 lg:w-64 lg:border-r lg:border-b-0 lg:py-5">
+      <div className="space-y-3 lg:space-y-6">
         {/* Brand */}
-        <div className="flex items-center gap-3 px-2">
-          <KinetixLogo className="h-9 w-9 rounded-xl shadow-xs" />
-          <div>
-            <div className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-slate-900 dark:text-slate-50">
-              Kinetix Gate
-            </div>
-            <div className="font-mono text-[10px] font-semibold tracking-wider text-sky-600 dark:text-sky-400">
-              AI ROUTER v2.4
+        <div className="flex items-center justify-between px-1 lg:justify-start lg:gap-3 lg:px-2">
+          <div className="flex items-center gap-3">
+            <KinetixLogo className="h-8 w-8 rounded-xl shadow-xs lg:h-9 lg:w-9" />
+            <div>
+              <div className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 lg:text-base">
+                Kinetix Gate
+              </div>
+              <div className="font-mono text-[10px] font-semibold tracking-wider text-sky-600 dark:text-sky-400">
+                AI ROUTER v2.4
+              </div>
             </div>
           </div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2.5 py-1 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-400 lg:hidden">
+            <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            ONLINE
+          </span>
         </div>
 
-        {/* Navigation */}
-        <nav aria-label="Primary" className="space-y-1">
+        {/* Navigation: horizontal scroll on mobile/tablet, vertical sidebar on lg+ */}
+        <nav
+          aria-label="Primary"
+          className="flex gap-1.5 overflow-x-auto pb-1 lg:flex-col lg:space-y-1 lg:overflow-visible lg:pb-0"
+        >
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive = activeTab === item.id;
@@ -83,7 +92,7 @@ export function Sidebar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectTab(item.id)}
-                className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-[13px] font-medium transition-colors ${
+                className={`flex shrink-0 items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium whitespace-nowrap transition-colors lg:w-full lg:py-2.5 lg:text-[13px] ${
                   isActive
                     ? "border border-sky-500/35 bg-sky-500/10 text-slate-900 dark:border-sky-400/35 dark:bg-sky-400/12 dark:text-slate-50"
                     : "border border-transparent text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/45 dark:hover:text-slate-200"
@@ -116,8 +125,8 @@ export function Sidebar({
         </nav>
       </div>
 
-      {/* Gateway Mesh Status */}
-      <div className="mt-6 rounded-xl border border-slate-200/90 bg-slate-50/90 p-3.5 dark:border-slate-800/80 dark:bg-[#111726]/85">
+      {/* Gateway Mesh Status (desktop sidebar only to keep mobile compact) */}
+      <div className="mt-6 hidden rounded-xl border border-slate-200/90 bg-slate-50/90 p-3.5 dark:border-slate-800/80 dark:bg-[#111726]/85 lg:block">
         <div className="flex items-center gap-2">
           <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
           <span className="font-mono text-[11px] font-bold tracking-wider text-emerald-700 dark:text-emerald-400">

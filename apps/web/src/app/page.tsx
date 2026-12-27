@@ -119,15 +119,15 @@ export default function LandingPage() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 py-4 sm:px-8">
         {/* Sticky Floating Rounded-Square Navbar */}
-        <header className="sticky top-4 z-50 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/85 px-5 py-3 shadow-[0_10px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#0B0F1A]/85 dark:shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
-          <div className="flex items-center gap-3">
-            <KinetixLogo className="h-8 w-8 rounded-xl shadow-xs" />
-            <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-base">
+        <header className="sticky top-3 z-50 mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-2xl border border-slate-200/90 bg-white/85 px-3.5 py-2.5 shadow-[0_10px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#0B0F1A]/85 dark:shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] sm:top-4 sm:gap-4 sm:px-5 sm:py-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <KinetixLogo className="h-8 w-8 shrink-0 rounded-xl shadow-xs" />
+            <span className="truncate font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-base">
               Kinetix Gate
             </span>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-3">
+          <nav className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <a
               href="#features"
               className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
@@ -184,15 +184,15 @@ export default function LandingPage() {
         </header>
 
         {/* Hero */}
-        <section className="mx-auto max-w-4xl pt-16 pb-12 text-center sm:pt-24">
-          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-slate-50 sm:text-6xl">
+        <section className="mx-auto max-w-4xl pt-12 pb-10 text-center sm:pt-20 lg:pt-24">
+          <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold leading-[1.1] tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl lg:text-6xl">
             One AI Gateway.{" "}
             <span className="bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-400 dark:to-violet-400">
               Zero Downtime.
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-2xl text-sm leading-relaxed text-slate-600 dark:text-slate-400 sm:mt-5 sm:text-lg">
             Unify multiple LLM providers behind a single OpenAI-compatible
             endpoint. Eliminate 429 rate-limit bottlenecks, accelerate response
             times, and keep your AI apps online 24/7.
@@ -200,11 +200,11 @@ export default function LandingPage() {
 
           <div
             id="login-actions"
-            className="mt-8 flex flex-wrap items-center justify-center gap-3.5"
+            className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-8 sm:flex-row sm:items-center sm:gap-3.5"
           >
             <a
               href={githubLoginUrl}
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/95 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/95 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033] sm:w-auto"
             >
               <svg className="h-4 w-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
@@ -214,7 +214,7 @@ export default function LandingPage() {
 
             <a
               href={googleLoginUrl}
-              className="inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/95 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033]"
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/95 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033] sm:w-auto"
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
                 <path fill="#4285F4" d="M23.5 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.55-5.17 3.55-8.89Z" />

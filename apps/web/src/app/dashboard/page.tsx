@@ -331,14 +331,16 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={copyEndpoint}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
+                className="inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
               >
                 <span
-                  className={`h-1.5 w-1.5 rounded-full ${
+                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
                     isLiveApi ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                <span>{GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}</span>
+                <span className="truncate">
+                  {GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}
+                </span>
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
                 ) : (
