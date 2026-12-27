@@ -9,7 +9,8 @@ import type {
   ProviderSummary,
   RoutingStrategy,
 } from "@kinetix/shared";
-import { Check, Copy, LogOut, Plus, User } from "lucide-react";
+import QRCode from "qrcode";
+import { Check, Copy, LogOut, Plus, ShieldCheck, User, X } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { PlaygroundView } from "@/components/PlaygroundView";
@@ -27,6 +28,7 @@ interface SessionUser {
   email: string;
   avatarUrl?: string | null;
   provider: "github" | "google";
+  totpEnabled?: boolean;
 }
 
 interface RawProviderRow {
@@ -85,6 +87,12 @@ export default function DashboardPage() {
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
   const [savingKey, setSavingKey] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  const [show2FAModal, setShow2FAModal] = useState(false);
+  const [twoFASecret, setTwoFASecret] = useState("");
+  const [twoFAQrUrl, setTwoFAQrUrl] = useState("");
+  const [twoFACode, setTwoFACode] = useState("");
+  const [twoFAError, setTwoFAError] = useState<string | null>(null);
+  const [twoFALoading, setTwoFALoading] = useState(false);
 
   useEffect(() => {
     // Capture OAuth token from URL if redirected back from GitHub/Google callback
@@ -275,6 +283,100 @@ export default function DashboardPage() {
     }
   };
 
+  const open2FASetup = async () => {
+    setShow2FAModal(true);
+    setTwoFAError(null);
+    setTwoFACode("");
+    if (user?.totpEnabled || !CONTROL_API_URL) return;
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/auth/2fa/setup`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      const data = (await res.json()) as {
+        secret?: string;
+        otpauthUrl?: string;
+      };
+      if (data.secret && data.otpauthUrl) {
+        setTwoFASecret(data.secret);
+        const qr = await QRCode.toDataURL(data.otpauthUrl, {
+          width: 180,
+          margin: 1,
+        });
+        setTwoFAQrUrl(qr);
+      }
+    } catch {
+      setTwoFAError("Could not initialize 2FA setup");
+    }
+  };
+
+  const handleEnable2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!CONTROL_API_URL) return;
+    setTwoFALoading(true);
+    setTwoFAError(null);
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/auth/2fa/enable`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ secret: twoFASecret, code: twoFACode }),
+      });
+      const data = (await res.json()) as {
+        totpEnabled?: boolean;
+        error?: string;
+      };
+      if (!res.ok || !data.totpEnabled) {
+        setTwoFAError(data.error ?? "Invalid 6-digit code");
+        return;
+      }
+      setUser((prev) => (prev ? { ...prev, totpEnabled: true } : prev));
+      setShow2FAModal(false);
+    } catch {
+      setTwoFAError("Network error");
+    } finally {
+      setTwoFALoading(false);
+    }
+  };
+
+  const handleDisable2FA = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!CONTROL_API_URL) return;
+    setTwoFALoading(true);
+    setTwoFAError(null);
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/auth/2fa/disable`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ code: twoFACode }),
+      });
+      const data = (await res.json()) as {
+        totpEnabled?: boolean;
+        error?: string;
+      };
+      if (!res.ok) {
+        setTwoFAError(data.error ?? "Invalid 6-digit code");
+        return;
+      }
+      setUser((prev) => (prev ? { ...prev, totpEnabled: false } : prev));
+      setTwoFASecret("");
+      setTwoFAQrUrl("");
+      setShow2FAModal(false);
+    } catch {
+      setTwoFAError("Network error");
+    } finally {
+      setTwoFALoading(false);
+    }
+  };
+
   const signOut = () => {
     localStorage.removeItem("kinetix_session");
     setUser(null);
@@ -371,6 +473,19 @@ export default function DashboardPage() {
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Provider Key</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={open2FASetup}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+                  user?.totpEnabled
+                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300"
+                    : "border-slate-300/80 bg-white/85 text-slate-700 hover:border-sky-500/50 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-300"
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>{user?.totpEnabled ? "2FA Active" : "Enable 2FA"}</span>
               </button>
 
               {user ? (
@@ -518,6 +633,112 @@ export default function DashboardPage() {
               </button>
             </div>
           </form>
+        </div>
+      )}
+
+      {show2FAModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="twofa-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/70"
+        >
+          <div className="w-full max-w-sm rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0D111C]">
+            <div className="flex items-center justify-between">
+              <h2
+                id="twofa-title"
+                className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50"
+              >
+                Google Authenticator 2FA
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShow2FAModal(false)}
+                aria-label="Close 2FA modal"
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            {user?.totpEnabled ? (
+              <form onSubmit={handleDisable2FA} className="mt-4 space-y-4">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  2FA is currently active on your account. Enter a 6-digit code
+                  from Google Authenticator to disable it.
+                </p>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="000000"
+                  value={twoFACode}
+                  onChange={(e) =>
+                    setTwoFACode(e.target.value.replace(/\D/g, ""))
+                  }
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-slate-900 dark:border-slate-700 dark:bg-[#141A29] dark:text-slate-50"
+                  required
+                />
+                {twoFAError && (
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">
+                    {twoFAError}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={twoFALoading || twoFACode.length !== 6}
+                  className="w-full rounded-xl bg-rose-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-60"
+                >
+                  {twoFALoading ? "Disabling..." : "Disable 2FA"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleEnable2FA} className="mt-4 space-y-4">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Scan this QR code in Google Authenticator, then enter the
+                  6-digit code below.
+                </p>
+                {twoFAQrUrl && (
+                  <div className="flex justify-center rounded-xl border border-slate-200 bg-white p-3">
+                    <img
+                      src={twoFAQrUrl}
+                      alt="Google Authenticator QR Code"
+                      className="h-40 w-40"
+                    />
+                  </div>
+                )}
+                {twoFASecret && (
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center font-mono text-[11px] text-slate-700 dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-300">
+                    Secret: {twoFASecret}
+                  </div>
+                )}
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={6}
+                  placeholder="Enter 6-digit code"
+                  value={twoFACode}
+                  onChange={(e) =>
+                    setTwoFACode(e.target.value.replace(/\D/g, ""))
+                  }
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-center font-mono text-lg font-bold tracking-[0.3em] text-slate-900 dark:border-slate-700 dark:bg-[#141A29] dark:text-slate-50"
+                  required
+                />
+                {twoFAError && (
+                  <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">
+                    {twoFAError}
+                  </div>
+                )}
+                <button
+                  type="submit"
+                  disabled={twoFALoading || twoFACode.length !== 6}
+                  className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-60 dark:bg-sky-400 dark:text-slate-950"
+                >
+                  {twoFALoading ? "Activating..." : "Verify & Enable 2FA"}
+                </button>
+              </form>
+            )}
+          </div>
         </div>
       )}
     </div>

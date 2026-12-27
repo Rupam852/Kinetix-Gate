@@ -69,6 +69,8 @@ export const users = sqliteTable("users", {
   avatarUrl: text("avatar_url"),
   authProvider: text("auth_provider").notNull(), // 'github' | 'google'
   providerUserId: text("provider_user_id").notNull(),
+  totpSecret: text("totp_secret"),
+  totpEnabled: integer("totp_enabled", { mode: "boolean" }).notNull().default(false),
   createdAt: integer("created_at", { mode: "timestamp_ms" })
     .notNull()
     .default(sql`(unixepoch() * 1000)`),

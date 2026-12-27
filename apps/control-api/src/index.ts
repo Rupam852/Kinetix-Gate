@@ -12,7 +12,8 @@ import {
   routingPolicies,
   users,
 } from "@kinetix/db";
-import { encryptApiKey, maskApiKey } from "@kinetix/shared";
+import { decryptApiKey, encryptApiKey, maskApiKey } from "@kinetix/shared";
+import { buildOtpAuthUri, generateBase32Secret, verifyTotp } from "./totp";
 
 const app = new Hono();
 app.use("*", cors());
@@ -178,10 +179,10 @@ app.get("/auth/github/callback", async (c) => {
       ? existingByProvider
       : await db.select().from(users).where(eq(users.email, email));
 
-  let userId = existingByEmail[0]?.id;
+  let userRow = existingByEmail[0];
   const name = ghUser.name ?? ghUser.login;
 
-  if (!userId) {
+  if (!userRow) {
     const [inserted] = await db
       .insert(users)
       .values({
@@ -192,17 +193,20 @@ app.get("/auth/github/callback", async (c) => {
         providerUserId,
       })
       .returning();
-    userId = inserted.id;
+    userRow = inserted;
   }
 
+  const twoFaPending = Boolean(userRow.totpEnabled);
   const jwt = await signSessionToken({
-    sub: userId,
+    sub: userRow.id,
     name,
     email,
     avatarUrl: ghUser.avatar_url ?? null,
     provider: "github",
+    twoFaPending,
   });
-  return c.redirect(`${FRONTEND_URL}/dashboard?token=${encodeURIComponent(jwt)}`);
+  const targetPath = twoFaPending ? "/verify-2fa" : "/dashboard";
+  return c.redirect(`${FRONTEND_URL}${targetPath}?token=${encodeURIComponent(jwt)}`);
 });
 
 // --- Google OAuth ---
@@ -269,10 +273,10 @@ app.get("/auth/google/callback", async (c) => {
       ? existingByProvider
       : await db.select().from(users).where(eq(users.email, email));
 
-  let userId = existingByEmail[0]?.id;
+  let userRow = existingByEmail[0];
   const name = gUser.name ?? email.split("@")[0];
 
-  if (!userId) {
+  if (!userRow) {
     const [inserted] = await db
       .insert(users)
       .values({
@@ -283,25 +287,133 @@ app.get("/auth/google/callback", async (c) => {
         providerUserId: gUser.id,
       })
       .returning();
-    userId = inserted.id;
+    userRow = inserted;
   }
 
+  const twoFaPending = Boolean(userRow.totpEnabled);
   const jwt = await signSessionToken({
-    sub: userId,
+    sub: userRow.id,
     name,
     email: gUser.email,
     avatarUrl: gUser.picture ?? null,
     provider: "google",
+    twoFaPending,
   });
-  return c.redirect(`${FRONTEND_URL}/dashboard?token=${encodeURIComponent(jwt)}`);
+  const targetPath = twoFaPending ? "/verify-2fa" : "/dashboard";
+  return c.redirect(`${FRONTEND_URL}${targetPath}?token=${encodeURIComponent(jwt)}`);
 });
 
 app.get("/auth/me", async (c) => {
   const auth = c.req.header("authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/i, "");
   const payload = await verifySessionToken(token);
-  if (!payload) return c.json({ error: "Unauthorized" }, 401);
-  return c.json({ user: payload });
+  if (!payload || payload.twoFaPending) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const db = getDb();
+  const [u] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, String(payload.sub)));
+  return c.json({
+    user: {
+      ...payload,
+      totpEnabled: Boolean(u?.totpEnabled),
+    },
+  });
+});
+
+app.post("/auth/2fa/setup", async (c) => {
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const payload = await verifySessionToken(token);
+  if (!payload || payload.twoFaPending) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const secret = generateBase32Secret();
+  const otpauthUrl = buildOtpAuthUri(String(payload.email ?? "owner"), secret);
+  return c.json({ secret, otpauthUrl });
+});
+
+app.post("/auth/2fa/enable", async (c) => {
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const payload = await verifySessionToken(token);
+  if (!payload || payload.twoFaPending) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const { secret, code } = (await c.req.json()) as {
+    secret?: string;
+    code?: string;
+  };
+  if (!secret || !code || !(await verifyTotp(secret, code))) {
+    return c.json({ error: "Invalid 6-digit authenticator code" }, 400);
+  }
+  const db = getDb();
+  const encrypted = await encryptApiKey(secret, MASTER_SECRET);
+  await db
+    .update(users)
+    .set({ totpSecret: encrypted, totpEnabled: true })
+    .where(eq(users.id, String(payload.sub)));
+  return c.json({ totpEnabled: true });
+});
+
+app.post("/auth/2fa/verify", async (c) => {
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const payload = await verifySessionToken(token);
+  if (!payload || !payload.sub) {
+    return c.json({ error: "Invalid or expired 2FA session" }, 401);
+  }
+  const { code } = (await c.req.json()) as { code?: string };
+  const db = getDb();
+  const [u] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, String(payload.sub)));
+  if (!u || !u.totpEnabled || !u.totpSecret) {
+    return c.json({ error: "2FA is not enabled for this account" }, 400);
+  }
+  const secret = await decryptApiKey(u.totpSecret, MASTER_SECRET);
+  if (!code || !(await verifyTotp(secret, code))) {
+    return c.json({ error: "Invalid 6-digit code. Try again." }, 400);
+  }
+  const fullJwt = await signSessionToken({
+    sub: u.id,
+    name: u.name,
+    email: u.email,
+    avatarUrl: u.avatarUrl,
+    provider: u.authProvider,
+    twoFaPending: false,
+  });
+  return c.json({ token: fullJwt });
+});
+
+app.post("/auth/2fa/disable", async (c) => {
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const payload = await verifySessionToken(token);
+  if (!payload || payload.twoFaPending) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  const { code } = (await c.req.json()) as { code?: string };
+  const db = getDb();
+  const [u] = await db
+    .select()
+    .from(users)
+    .where(eq(users.id, String(payload.sub)));
+  if (!u?.totpSecret) {
+    return c.json({ totpEnabled: false });
+  }
+  const secret = await decryptApiKey(u.totpSecret, MASTER_SECRET);
+  if (!code || !(await verifyTotp(secret, code))) {
+    return c.json({ error: "Invalid 6-digit code" }, 400);
+  }
+  await db
+    .update(users)
+    .set({ totpSecret: null, totpEnabled: false })
+    .where(eq(users.id, u.id));
+  return c.json({ totpEnabled: false });
 });
 
 app.use("/api/*", async (c, next) => {
@@ -311,7 +423,12 @@ app.use("/api/*", async (c, next) => {
   const auth = c.req.header("authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/i, "") || c.req.query("token") || "";
   const payload = await verifySessionToken(token);
-  if (!payload || typeof payload.email !== "string" || !isEmailAllowed(payload.email)) {
+  if (
+    !payload ||
+    payload.twoFaPending ||
+    typeof payload.email !== "string" ||
+    !isEmailAllowed(payload.email)
+  ) {
     return c.json({ error: "Unauthorized" }, 401);
   }
   return next();
