@@ -276,6 +276,19 @@ const res = await client.chat.completions.create({
             </Link>
           </div>
         </section>
+
+        {/* Footer */}
+        <footer className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800/70 pt-6 text-xs text-slate-500">
+          <span>© 2026 Kinetix Gate • Open-Source AI API Router</span>
+          <div className="flex items-center gap-5">
+            <Link href="/privacy" className="hover:text-slate-300">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-slate-300">
+              Terms of Service
+            </Link>
+          </div>
+        </footer>
       </div>
     </div>
   );
