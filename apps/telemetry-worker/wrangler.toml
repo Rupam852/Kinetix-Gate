@@ -10,4 +10,4 @@ max_batch_timeout = 2
 [[d1_databases]]
 binding = "DB"
 database_name = "kinetix-gate-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "e42c9e05-adf9-4a9a-b360-29899e210afc"
