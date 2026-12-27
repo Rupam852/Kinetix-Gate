@@ -45,10 +45,10 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
 
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-      <section className="space-y-4 rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-5 backdrop-blur-md lg:col-span-6">
+      <section className="space-y-4 rounded-2xl border border-slate-200/90 bg-white/85 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-6">
         <div className="flex items-center gap-2">
-          <Terminal className="h-4 w-4 text-sky-400" />
-          <h2 className="text-[15px] font-semibold text-slate-50">
+          <Terminal className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+          <h2 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50">
             Live OpenAI-Compatible Endpoint
           </h2>
         </div>
@@ -57,7 +57,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
           <div>
             <label
               htmlFor="pg-model"
-              className="block font-mono text-[11px] font-semibold text-slate-400"
+              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
             >
               Target Model / Alias
             </label>
@@ -65,7 +65,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
               id="pg-model"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-800 bg-[#131928] px-3 py-2 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#131928] dark:text-slate-100 dark:focus:border-sky-400"
             >
               <option value="auto/fastest">
                 auto/fastest (Speed &amp; Availability)
@@ -84,7 +84,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
           <div>
             <label
               htmlFor="pg-prompt"
-              className="block font-mono text-[11px] font-semibold text-slate-400"
+              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
             >
               User Message
             </label>
@@ -93,7 +93,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
               rows={4}
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-slate-800 bg-[#131928] p-3 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#131928] dark:text-slate-100 dark:focus:border-sky-400"
             />
           </div>
 
@@ -101,7 +101,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
             type="button"
             disabled={loading}
             onClick={runLiveRequest}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-300 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-sky-500 disabled:opacity-60 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
           >
             <Play className="h-3.5 w-3.5" />
             <span>{loading ? "Routing..." : "Send Live Request"}</span>
@@ -109,11 +109,11 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-5 backdrop-blur-md lg:col-span-6">
-        <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+      <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-6">
+        <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Live Gateway Response
         </div>
-        <pre className="mt-3 max-h-[300px] overflow-auto rounded-xl border border-slate-800/80 bg-[#07090E]/90 p-4 font-mono text-[11px] leading-relaxed text-sky-300">
+        <pre className="mt-3 max-h-[300px] overflow-auto rounded-xl border border-slate-200/80 bg-slate-900 p-4 font-mono text-[11px] leading-relaxed text-sky-300 dark:border-slate-800/80 dark:bg-[#07090E]/90">
           {output ??
             `// POST ${gatewayUrl.replace(/\/$/, "")}/chat/completions\n// Click "Send Live Request" to test your deployed gateway.`}
         </pre>

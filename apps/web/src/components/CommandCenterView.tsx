@@ -2,7 +2,13 @@
 
 import React from "react";
 import type { ActivityLogEntry, ProviderSummary } from "@kinetix/shared";
-import { ArrowRight, ShieldCheck, Zap } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  GitBranch,
+  ShieldCheck,
+  Zap,
+} from "lucide-react";
 
 interface CommandCenterViewProps {
   providers: ProviderSummary[];
@@ -10,6 +16,7 @@ interface CommandCenterViewProps {
   totalKeysCount: number;
   strategyLabel: string;
   onOpenPools: () => void;
+  onOpenRouting: () => void;
 }
 
 export function CommandCenterView({
@@ -18,6 +25,7 @@ export function CommandCenterView({
   totalKeysCount,
   strategyLabel,
   onOpenPools,
+  onOpenRouting,
 }: CommandCenterViewProps) {
   const totalRequests = logs.length;
   const avgLatency =
@@ -33,32 +41,47 @@ export function CommandCenterView({
     {
       label: "RECENT REQUESTS",
       value: totalRequests.toLocaleString(),
-      delta: `${providers.length} providers configured`,
-      accent: "text-sky-400",
+      delta: `${providers.length} providers ready`,
+      stateLabel: totalRequests > 0 ? "ACTIVE" : "IDLE",
+      stateTone:
+        totalRequests > 0
+          ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+          : "bg-slate-200/80 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
     },
     {
       label: "AVG LATENCY",
       value: totalRequests > 0 ? `${avgLatency} ms` : "—",
-      delta: totalRequests > 0 ? "Measured across live requests" : "Waiting for traffic",
-      accent: "text-emerald-400",
+      delta:
+        totalRequests > 0 ? "Measured end-to-end" : "Waiting for requests",
+      stateLabel: totalRequests > 0 ? "HEALTHY" : "STANDBY",
+      stateTone:
+        "bg-sky-500/15 text-sky-700 dark:text-sky-300",
     },
     {
       label: "AUTO-FAILOVERS",
       value: String(failovers),
       delta: "429 / 5xx automatic hops",
-      accent: "text-amber-400",
+      stateLabel: failovers > 0 ? "RECOVERED" : "0 ERRORS",
+      stateTone:
+        failovers > 0
+          ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+          : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
     },
     {
-      label: "TOTAL COST",
+      label: "EST. COST",
       value: `$${totalCost.toFixed(4)}`,
-      delta: `${totalKeysCount} active pool keys`,
-      accent: "text-indigo-400",
+      delta: `${totalKeysCount} pool keys stored`,
+      stateLabel: totalKeysCount > 0 ? "PROTECTED" : "NEEDS KEYS",
+      stateTone:
+        totalKeysCount > 0
+          ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
+          : "bg-amber-500/15 text-amber-700 dark:text-amber-400",
     },
   ];
 
   return (
     <div className="space-y-5">
-      {/* KPI Row */}
+      {/* Bento KPI Row */}
       <section
         aria-label="Gateway key metrics"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
@@ -66,45 +89,55 @@ export function CommandCenterView({
         {kpiCards.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-xl border border-slate-200/90 bg-white/85 p-4 backdrop-blur-md transition-colors hover:border-slate-300 dark:border-slate-800/80 dark:bg-[#0D111C]/80 dark:hover:border-slate-700/80"
+            className="rounded-2xl border border-slate-200/90 bg-white/85 p-4 shadow-xs backdrop-blur-md transition-colors hover:border-sky-500/35 dark:border-slate-800/80 dark:bg-[#0D111C]/85 dark:hover:border-slate-700"
           >
-            <div className="font-mono text-[10px] font-bold tracking-[0.08em] text-slate-500">
-              {kpi.label}
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-bold tracking-[0.08em] text-slate-500">
+                {kpi.label}
+              </span>
+              <span
+                className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold ${kpi.stateTone}`}
+              >
+                {kpi.stateLabel}
+              </span>
             </div>
             <div className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               {kpi.value}
             </div>
-            <div className={`mt-1.5 text-xs font-medium ${kpi.accent}`}>
+            <div className="mt-1.5 text-xs font-medium text-slate-600 dark:text-slate-400">
               {kpi.delta}
             </div>
           </div>
         ))}
       </section>
 
-      {/* Middle Split: Provider Pool Health + Routing Strategy */}
+      {/* Bento Middle Split: Provider Pools + Workflow & Policy */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Provider Pool Health */}
-        <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/80 xl:col-span-7">
+        <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-              Provider Pool Health &amp; Latency
-            </h2>
+            <div>
+              <h2 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50">
+                Provider Pool Health
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {providers.length} providers • {totalKeysCount} active keys
+              </p>
+            </div>
             <button
               type="button"
               onClick={onOpenPools}
-              className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-sky-400 hover:text-sky-300"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 font-mono text-[11px] font-semibold text-sky-700 transition-colors hover:border-sky-500/40 dark:border-slate-800 dark:bg-[#131928] dark:text-sky-400"
             >
-              <span>
-                {providers.length} Providers • {totalKeysCount} Active Keys
-              </span>
+              <span>Manage Keys</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="mt-4 space-y-2.5">
             {providers.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-800 bg-[#131928]/40 px-4 py-6 text-center text-xs text-slate-500">
-                Connecting to Control API...
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#131928]/40">
+                Loading provider pools...
               </div>
             ) : (
               providers.map((p) => {
@@ -123,24 +156,24 @@ export function CommandCenterView({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                      <span className="font-mono text-xs text-slate-400">
+                    <div className="flex items-center gap-3 sm:gap-4">
+                      <span className="font-mono text-xs text-slate-600 dark:text-slate-400">
                         {p.healthyKeys}/{p.totalKeys} keys
                       </span>
-                      <span className="font-mono text-xs font-bold text-sky-400">
+                      <span className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
                         {p.p50LatencyMs > 0 ? `${p.p50LatencyMs} ms` : "—"}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
                           p.totalKeys === 0
-                            ? "bg-slate-800 text-slate-400"
+                            ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                             : isHealthy
-                              ? "bg-emerald-500/15 text-emerald-400"
-                              : "bg-amber-500/15 text-amber-400"
+                              ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
+                              : "bg-rose-500/15 text-rose-700 dark:text-rose-400"
                         }`}
                       >
                         {p.totalKeys === 0
-                          ? "NO KEYS"
+                          ? "NEEDS KEY"
                           : isHealthy
                             ? "HEALTHY"
                             : "COOLDOWN"}
@@ -153,63 +186,87 @@ export function CommandCenterView({
           </div>
         </section>
 
-        {/* Active Routing & Failover Strategy */}
-        <section className="rounded-2xl border border-sky-500/30 bg-white/85 p-5 backdrop-blur-md dark:border-sky-400/25 dark:bg-[#0D111C]/80 xl:col-span-5">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-              Active Routing &amp; Failover
-            </h2>
-            <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+        {/* Active Routing & Workflow Card */}
+        <section className="rounded-2xl border border-sky-500/30 bg-white/85 p-5 shadow-xs backdrop-blur-md dark:border-sky-400/25 dark:bg-[#0D111C]/85 xl:col-span-5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
+              <h2 className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50">
+                Routing &amp; Failover Policy
+              </h2>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenRouting}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-[10px] font-semibold text-slate-700 hover:border-sky-500/40 dark:border-slate-800 dark:bg-[#131928] dark:text-slate-300"
+            >
+              <GitBranch className="h-3 w-3" />
+              <span>Edit</span>
+            </button>
           </div>
+
           <div className="mt-1 font-mono text-xs font-medium text-sky-600 dark:text-sky-400">
-            Strategy: {strategyLabel}
+            Active: {strategyLabel}
           </div>
 
           <div className="mt-4 space-y-2.5">
-            <div className="rounded-xl border border-sky-500/25 bg-sky-50/80 px-3.5 py-3 dark:border-sky-400/30 dark:bg-[#131928]/85">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
-                01 PRIMARY
+            <div className="flex items-start justify-between gap-2 rounded-xl border border-sky-500/25 bg-sky-50/80 px-3.5 py-3 dark:border-sky-400/30 dark:bg-[#131928]/85">
+              <div>
+                <div className="font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
+                  01 PRIMARY ROUTE
+                </div>
+                <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                  Fastest healthy provider key
+                </div>
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
-                Smart Edge Router (Real-Time Latency Scoring)
-              </div>
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-600 dark:text-sky-400" />
             </div>
 
-            <div className="rounded-xl border border-amber-500/25 bg-amber-50/80 px-3.5 py-3 dark:border-amber-400/30 dark:bg-[#131928]/85">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-amber-700 dark:text-amber-400">
-                02 ON 429 RATE LIMIT
+            <div className="flex items-start justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-50/80 px-3.5 py-3 dark:border-amber-400/30 dark:bg-[#131928]/85">
+              <div>
+                <div className="font-mono text-[10px] font-bold tracking-wider text-amber-700 dark:text-amber-400">
+                  02 ON 429 RATE LIMIT
+                </div>
+                <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                  30s cooldown + instant key rotation
+                </div>
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
-                Automatic cooldown + instant next-key rotation
-              </div>
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-amber-700 dark:text-amber-300">
+                AUTO
+              </span>
             </div>
 
-            <div className="rounded-xl border border-indigo-500/25 bg-indigo-50/80 px-3.5 py-3 dark:border-indigo-400/30 dark:bg-[#131928]/85">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-400">
-                03 ON 5XX / TIMEOUT
+            <div className="flex items-start justify-between gap-2 rounded-xl border border-indigo-500/25 bg-indigo-50/80 px-3.5 py-3 dark:border-indigo-400/30 dark:bg-[#131928]/85">
+              <div>
+                <div className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-400">
+                  03 ON 5XX / TIMEOUT
+                </div>
+                <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                  Automatic backup provider failover
+                </div>
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
-                Automatic failover to backup provider pool
-              </div>
+              <span className="rounded-full bg-indigo-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-indigo-700 dark:text-indigo-300">
+                READY
+              </span>
             </div>
           </div>
         </section>
       </div>
 
       {/* Bottom: Live Activity Stream */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85">
+      <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Zap className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             <h2
               id="live-activity-heading"
-              className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+              className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50"
             >
               Live Activity Stream
             </h2>
           </div>
           <span className="font-mono text-[11px] text-slate-500">
-            Real-Time Request Telemetry • Masked Keys
+            Masked Keys • Real-Time Telemetry
           </span>
         </div>
 
@@ -220,12 +277,13 @@ export function CommandCenterView({
           className="activity-table-wrapper mt-4 max-h-[320px] overflow-auto"
         >
           {logs.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-slate-800 bg-[#131928]/40 px-4 py-8 text-center font-mono text-xs text-slate-500">
-              No live requests recorded yet. Send a request via API Playground or `/v1/chat/completions` to see real-time logs here.
+            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center font-mono text-xs text-slate-500 dark:border-slate-800 dark:bg-[#131928]/40">
+              No live requests recorded yet. Send a request via API Playground
+              or /v1/chat/completions to see live logs here.
             </div>
           ) : (
             <table className="activity-table w-full border-separate border-spacing-y-1.5 text-left">
-              <thead className="sticky top-0 z-10 bg-[#0D111C]">
+              <thead className="sticky top-0 z-10 bg-white dark:bg-[#0D111C]">
                 <tr className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
                   <th className="px-3 py-2">Time</th>
                   <th className="px-3 py-2">Model</th>
@@ -244,7 +302,7 @@ export function CommandCenterView({
                   return (
                     <tr
                       key={log.id}
-                      className="rounded-xl bg-[#131928]/70 text-xs transition-colors hover:bg-[#192136]/80"
+                      className="rounded-xl bg-slate-50/90 text-xs transition-colors hover:bg-slate-100/90 dark:bg-[#131928]/70 dark:hover:bg-[#192136]/80"
                     >
                       <td
                         data-label="Time"
@@ -254,13 +312,13 @@ export function CommandCenterView({
                       </td>
                       <td
                         data-label="Model"
-                        className="px-3 py-2.5 font-mono text-xs font-medium text-slate-100"
+                        className="px-3 py-2.5 font-mono text-xs font-medium text-slate-900 dark:text-slate-100"
                       >
                         {log.model}
                       </td>
                       <td
                         data-label="Provider"
-                        className="px-3 py-2.5 font-medium text-slate-300"
+                        className="px-3 py-2.5 font-medium text-slate-700 dark:text-slate-300"
                       >
                         {log.providerRoute}
                       </td>
@@ -274,8 +332,8 @@ export function CommandCenterView({
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
                             recovered
-                              ? "bg-amber-500/15 text-amber-400"
-                              : "bg-emerald-500/15 text-emerald-400"
+                              ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                              : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                           }`}
                         >
                           {recovered
@@ -287,7 +345,7 @@ export function CommandCenterView({
                         data-label="Hops"
                         className={`px-3 py-2.5 font-mono text-[11px] ${
                           log.failoverHops > 0
-                            ? "font-semibold text-amber-400"
+                            ? "font-semibold text-amber-600 dark:text-amber-400"
                             : "text-slate-500"
                         }`}
                       >
@@ -296,19 +354,19 @@ export function CommandCenterView({
                       </td>
                       <td
                         data-label="Latency"
-                        className="px-3 py-2.5 font-mono text-[11px] font-bold text-sky-400"
+                        className="px-3 py-2.5 font-mono text-[11px] font-bold text-sky-600 dark:text-sky-400"
                       >
                         {log.latencyMs} ms
                       </td>
                       <td
                         data-label="Tokens"
-                        className="px-3 py-2.5 font-mono text-[11px] text-slate-400"
+                        className="px-3 py-2.5 font-mono text-[11px] text-slate-600 dark:text-slate-400"
                       >
                         {log.tokens.toLocaleString()} tok
                       </td>
                       <td
                         data-label="Cost"
-                        className="rounded-r-lg px-3 py-2.5 text-right font-mono text-[11px] font-medium text-slate-200"
+                        className="rounded-r-lg px-3 py-2.5 text-right font-mono text-[11px] font-medium text-slate-800 dark:text-slate-200"
                       >
                         ${Number(log.costUsd ?? 0).toFixed(4)}
                       </td>

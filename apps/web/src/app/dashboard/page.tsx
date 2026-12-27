@@ -10,7 +10,7 @@ import type {
   RoutingStrategy,
 } from "@kinetix/shared";
 import QRCode from "qrcode";
-import { Check, Copy, LogOut, Plus, ShieldCheck, User, X } from "lucide-react";
+import { Check, Copy, Plus, X } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { PlaygroundView } from "@/components/PlaygroundView";
@@ -430,9 +430,12 @@ export default function DashboardPage() {
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           providerCount={providerSummaries.length}
+          user={user}
+          onOpen2FA={open2FASetup}
+          onSignOut={signOut}
         />
 
-        <main className="flex-1 px-5 py-6 sm:px-8">
+        <main className="flex-1 px-4 py-5 sm:px-8 sm:py-6">
           <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-[26px]">
@@ -449,68 +452,31 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={copyEndpoint}
-                className="inline-flex max-w-full items-center gap-2 rounded-lg border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
+                className="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
               >
                 <span
                   className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    isLiveApi ? "bg-emerald-400" : "bg-amber-400"
+                    isLiveApi ? "bg-emerald-500" : "bg-amber-500"
                   }`}
                 />
                 <span className="truncate">
                   {GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}
                 </span>
                 {copied ? (
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
                 ) : (
-                  <Copy className="h-3.5 w-3.5 text-slate-500" />
+                  <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" />
                 )}
               </button>
 
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-3.5 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:shadow-[0_0_24px_rgba(56,189,248,0.25)] dark:hover:bg-sky-300"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Provider Key</span>
               </button>
-
-              <button
-                type="button"
-                onClick={open2FASetup}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
-                  user?.totpEnabled
-                    ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300"
-                    : "border-slate-300/80 bg-white/85 text-slate-700 hover:border-sky-500/50 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-300"
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>{user?.totpEnabled ? "2FA Active" : "Enable 2FA"}</span>
-              </button>
-
-              {user ? (
-                <div className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0D111C]/90 px-2.5 py-1.5 text-xs text-slate-200">
-                  <User className="h-3.5 w-3.5 text-sky-400" />
-                  <span className="max-w-[120px] truncate font-medium">
-                    {user.name}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={signOut}
-                    aria-label="Sign out"
-                    className="text-slate-500 hover:text-rose-400"
-                  >
-                    <LogOut className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <Link
-                  href="/"
-                  className="rounded-lg border border-slate-800 bg-[#0D111C]/90 px-3 py-2 text-xs font-medium text-slate-300 hover:border-slate-700 hover:text-slate-100"
-                >
-                  Sign In
-                </Link>
-              )}
             </div>
           </header>
 
@@ -521,6 +487,7 @@ export default function DashboardPage() {
               totalKeysCount={keys.length}
               strategyLabel={strategy}
               onOpenPools={() => setActiveTab("pools")}
+              onOpenRouting={() => setActiveTab("routing")}
             />
           )}
           {activeTab === "pools" && (
