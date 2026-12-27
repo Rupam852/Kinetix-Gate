@@ -118,7 +118,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
             {model === "__custom__" && (
               <input
                 type="text"
-                placeholder="Enter model name (e.g. gpt-4o, gemini-2.5-flash)"
+                placeholder="Enter custom model name"
                 value={customModel}
                 onChange={(e) => setCustomModel(e.target.value)}
                 className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"

@@ -479,7 +479,7 @@ OPENAI_API_KEY=${apiKeyPlaceholder}`;
                 id="vk-name"
                 type="text"
                 autoFocus
-                placeholder="e.g. Support Chatbot"
+                placeholder="Enter application name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"

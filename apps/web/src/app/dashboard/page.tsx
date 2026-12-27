@@ -691,7 +691,7 @@ export default function DashboardPage() {
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <input
                     type="text"
-                    placeholder="Provider Name (e.g. Together AI)"
+                    placeholder="Enter provider name"
                     value={customProviderName}
                     onChange={(e) => setCustomProviderName(e.target.value)}
                     className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
@@ -784,7 +784,7 @@ export default function DashboardPage() {
               {newKeyModelChoice === "__custom__" && (
                 <input
                   type="text"
-                  placeholder="Enter model name (e.g. gpt-4o, deepseek-chat)"
+                  placeholder="Enter custom model name"
                   value={newKeyCustomModel}
                   onChange={(e) => setNewKeyCustomModel(e.target.value)}
                   className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
@@ -801,7 +801,7 @@ export default function DashboardPage() {
               <input
                 id="key-label"
                 type="text"
-                placeholder="e.g. prod-gemini-primary-01"
+                placeholder="Enter key label"
                 value={newKeyLabel}
                 onChange={(e) => setNewKeyLabel(e.target.value)}
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100 dark:focus:border-sky-400"
