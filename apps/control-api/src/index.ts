@@ -209,10 +209,24 @@ app.get("/auth/github/callback", async (c) => {
   return c.redirect(`${FRONTEND_URL}${targetPath}?token=${encodeURIComponent(jwt)}`);
 });
 
+function getPublicOrigin(c: {
+  req: { url: string; header: (k: string) => string | undefined };
+}): string {
+  if (process.env.CONTROL_API_URL) {
+    return process.env.CONTROL_API_URL.replace(/\/$/, "");
+  }
+  const url = new URL(c.req.url);
+  const host = c.req.header("x-forwarded-host") ?? url.host;
+  const proto = host.startsWith("localhost")
+    ? "http"
+    : c.req.header("x-forwarded-proto") ?? "https";
+  return `${proto}://${host}`;
+}
+
 // --- Google OAuth ---
 app.get("/auth/google", (c) => {
   const clientId = process.env.GOOGLE_CLIENT_ID;
-  const origin = new URL(c.req.url).origin;
+  const origin = getPublicOrigin(c);
   if (!clientId) {
     return c.redirect(`${FRONTEND_URL}/?auth_error=google_not_configured`);
   }
@@ -228,7 +242,7 @@ app.get("/auth/google/callback", async (c) => {
   const code = c.req.query("code");
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-  const origin = new URL(c.req.url).origin;
+  const origin = getPublicOrigin(c);
   if (!code || !clientId || !clientSecret) {
     return c.redirect(`${FRONTEND_URL}/?auth_error=google_callback_failed`);
   }
