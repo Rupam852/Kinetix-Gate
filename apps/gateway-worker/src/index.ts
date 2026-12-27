@@ -1,0 +1,178 @@
+import { Hono } from "hono";
+import { cors } from "hono/cors";
+import {
+  estimateCostUsd,
+  PROVIDER_REGISTRY,
+  type OpenAIChatRequest,
+  type ProviderId,
+} from "@kinetix/shared";
+
+interface Env {
+  TELEMETRY_QUEUE: Queue;
+  UPSTASH_REDIS_REST_URL?: string;
+  UPSTASH_REDIS_REST_TOKEN?: string;
+  RENDER_FALLBACK_URL?: string;
+  CF_ACCOUNT_ID?: string;
+  CONTROL_API_URL?: string;
+  KINETIX_MASTER_SECRET?: string;
+}
+
+const app = new Hono<{ Bindings: Env }>();
+app.use("*", cors());
+
+async function redisGet(env: Env, key: string): Promise<string | null> {
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return null;
+  const res = await fetch(
+    `${env.UPSTASH_REDIS_REST_URL}/get/${encodeURIComponent(key)}`,
+    {
+      headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}` },
+    }
+  );
+  if (!res.ok) return null;
+  const data = (await res.json()) as { result: string | null };
+  return data.result;
+}
+
+async function redisSetEx(
+  env: Env,
+  key: string,
+  seconds: number,
+  value: string
+): Promise<void> {
+  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return;
+  await fetch(
+    `${env.UPSTASH_REDIS_REST_URL}/setex/${encodeURIComponent(key)}/${seconds}/${encodeURIComponent(value)}`,
+    {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}` },
+    }
+  );
+}
+
+app.get("/health", (c) =>
+  c.json({ ok: true, worker: "kinetix-gateway-worker", edge: true })
+);
+
+app.get("/v1/models", (c) => {
+  const models = Object.values(PROVIDER_REGISTRY).map((p) => ({
+    id: p.defaultModel,
+    object: "model",
+    owned_by: p.id,
+  }));
+  return c.json({ object: "list", data: models });
+});
+
+app.post("/v1/chat/completions", async (c) => {
+  const body = (await c.req.json()) as OpenAIChatRequest;
+  const startedAt = Date.now();
+  const candidates: ProviderId[] = ["cloudflare", "gemini", "openrouter", "grok"];
+
+  // Sort candidates by cached Redis P50 latency if available
+  const scored = await Promise.all(
+    candidates.map(async (id) => {
+      const lat = await redisGet(c.env, `probe:latency:${id}`);
+      const cooled = await redisGet(c.env, `cooldown:provider:${id}`);
+      return {
+        id,
+        latency: lat ? Number(lat) : 200,
+        cooled: Boolean(cooled),
+      };
+    })
+  );
+
+  scored.sort((a, b) => {
+    if (a.cooled !== b.cooled) return a.cooled ? 1 : -1;
+    return a.latency - b.latency;
+  });
+
+  let hops = 0;
+  let recoveredFrom: number | undefined;
+
+  for (const target of scored) {
+    const cfg = PROVIDER_REGISTRY[target.id];
+    const upstreamKey = c.req.header(`x-provider-key-${target.id}`);
+    if (!upstreamKey) {
+      hops++;
+      continue;
+    }
+
+    try {
+      const upstream = await fetch(
+        cfg.chatCompletionsUrl(c.env.CF_ACCOUNT_ID),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${upstreamKey}`,
+          },
+          body: JSON.stringify({
+            ...body,
+            model:
+              body.model === "auto/fastest" ? cfg.defaultModel : body.model,
+          }),
+        }
+      );
+
+      if (upstream.status === 429 || upstream.status >= 500) {
+        recoveredFrom = upstream.status;
+        await redisSetEx(c.env, `cooldown:provider:${target.id}`, 30, "1");
+        hops++;
+        continue;
+      }
+
+      const latencyMs = Date.now() - startedAt;
+      const result = (await upstream.json()) as {
+        usage?: {
+          prompt_tokens?: number;
+          completion_tokens?: number;
+          total_tokens?: number;
+        };
+      };
+
+      const totalTokens = result.usage?.total_tokens ?? 0;
+      c.executionCtx.waitUntil(
+        c.env.TELEMETRY_QUEUE.send({
+          model: body.model,
+          providerId: target.id,
+          providerRoute: cfg.name,
+          maskedKey: `${upstreamKey.slice(0, 4)}••••${upstreamKey.slice(-4)}`,
+          statusCode: upstream.status,
+          recoveredFrom: recoveredFrom ?? null,
+          failoverHops: hops,
+          latencyMs,
+          promptTokens: result.usage?.prompt_tokens ?? 0,
+          completionTokens: result.usage?.completion_tokens ?? 0,
+          costUsd: estimateCostUsd(target.id, totalTokens),
+          workerRegion: (c.req.raw.cf?.colo as string) ?? "edge",
+        })
+      );
+
+      return c.json(result, upstream.status as 200);
+    } catch {
+      hops++;
+    }
+  }
+
+  // Final fallback: delegate to Render Router Engine
+  if (c.env.RENDER_FALLBACK_URL) {
+    const fallbackRes = await fetch(
+      `${c.env.RENDER_FALLBACK_URL}/v1/chat/completions`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      }
+    );
+    return new Response(fallbackRes.body, {
+      status: fallbackRes.status,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
+
+  return c.json(
+    { error: "No healthy upstream provider keys available", hops },
+    503
+  );
+});
+
+export default app;

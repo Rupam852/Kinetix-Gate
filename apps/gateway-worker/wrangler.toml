@@ -1,0 +1,10 @@
+name = "kinetix-gateway-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[queues.producers]]
+queue = "kinetix-telemetry-queue"
+binding = "TELEMETRY_QUEUE"
+
+[vars]
+RENDER_FALLBACK_URL = "https://kinetix-router-engine.onrender.com"

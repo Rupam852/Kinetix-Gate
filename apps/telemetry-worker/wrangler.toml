@@ -1,0 +1,8 @@
+name = "kinetix-telemetry-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[queues.consumers]]
+queue = "kinetix-telemetry-queue"
+max_batch_size = 25
+max_batch_timeout = 2
