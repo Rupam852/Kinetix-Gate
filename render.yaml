@@ -1,11 +1,5 @@
-databases:
-  - name: kinetix-postgres
-    plan: basic-256mb
-    databaseName: kinetix_gate
-    user: kinetix
-
 services:
-  # 1. Control Plane API (Multi-instance Web Service)
+  # 1. Control Plane API (Dashboard API, Key Vault, SSE Stream)
   - type: web
     name: kinetix-control-api
     runtime: node
@@ -14,14 +8,16 @@ services:
     startCommand: npm --workspace=apps/control-api run start
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: kinetix-postgres
-          property: connectionString
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_D1_DATABASE_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
       - key: KINETIX_MASTER_SECRET
         generateValue: true
 
-  # 2. Heavy Proxy & Failover Router Engine (Multi-instance Web Service)
+  # 2. Heavy Proxy & Failover Router Engine
   - type: web
     name: kinetix-router-engine
     runtime: node
@@ -30,17 +26,19 @@ services:
     startCommand: npm --workspace=apps/router-engine run start
     healthCheckPath: /health
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: kinetix-postgres
-          property: connectionString
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_D1_DATABASE_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false
       - key: KINETIX_MASTER_SECRET
         fromService:
           type: web
           name: kinetix-control-api
           envVarKey: KINETIX_MASTER_SECRET
 
-  # 3. Background Reconciliation & Retention Worker
+  # 3. Background Retention & Reconciliation Worker
   - type: worker
     name: kinetix-bg-worker
     runtime: node
@@ -48,7 +46,9 @@ services:
     buildCommand: npm install && npm --workspace=apps/bg-worker run build
     startCommand: npm --workspace=apps/bg-worker run start
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: kinetix-postgres
-          property: connectionString
+      - key: CF_ACCOUNT_ID
+        sync: false
+      - key: CF_D1_DATABASE_ID
+        sync: false
+      - key: CF_API_TOKEN
+        sync: false

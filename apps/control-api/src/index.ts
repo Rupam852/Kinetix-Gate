@@ -5,7 +5,7 @@ import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
 import { z } from "zod";
 import {
-  createDb,
+  createRemoteD1Db,
   providerKeys,
   providers,
   requestLogs,
@@ -16,15 +16,19 @@ import { encryptApiKey, maskApiKey } from "@kinetix/shared";
 const app = new Hono();
 app.use("*", cors());
 
-const DATABASE_URL = process.env.DATABASE_URL ?? "";
 const MASTER_SECRET =
   process.env.KINETIX_MASTER_SECRET ?? "dev-master-secret-change-in-prod";
 
 function getDb() {
-  if (!DATABASE_URL) {
-    throw new Error("DATABASE_URL is not configured");
+  const accountId = process.env.CF_ACCOUNT_ID ?? "";
+  const databaseId = process.env.CF_D1_DATABASE_ID ?? "";
+  const apiToken = process.env.CF_API_TOKEN ?? "";
+  if (!accountId || !databaseId || !apiToken) {
+    throw new Error(
+      "CF_ACCOUNT_ID, CF_D1_DATABASE_ID, and CF_API_TOKEN must be configured"
+    );
   }
-  return createDb(DATABASE_URL);
+  return createRemoteD1Db({ accountId, databaseId, apiToken });
 }
 
 app.get("/health", (c) =>

@@ -1,7 +1,7 @@
-import { createDb, requestLogs } from "@kinetix/db";
+import { createD1Db, requestLogs } from "@kinetix/db";
 
 interface Env {
-  DATABASE_URL?: string;
+  DB: D1Database;
 }
 
 interface TelemetryMessage {
@@ -21,9 +21,9 @@ interface TelemetryMessage {
 
 export default {
   async queue(batch: MessageBatch<TelemetryMessage>, env: Env): Promise<void> {
-    if (!env.DATABASE_URL || batch.messages.length === 0) return;
+    if (!env.DB || batch.messages.length === 0) return;
 
-    const db = createDb(env.DATABASE_URL);
+    const db = createD1Db(env.DB);
     await db.insert(requestLogs).values(
       batch.messages.map((m) => ({
         model: m.body.model,
@@ -36,7 +36,7 @@ export default {
         latencyMs: m.body.latencyMs,
         promptTokens: m.body.promptTokens,
         completionTokens: m.body.completionTokens,
-        costUsd: String(m.body.costUsd),
+        costUsd: m.body.costUsd,
         workerRegion: m.body.workerRegion,
       }))
     );

@@ -6,3 +6,8 @@ compatibility_date = "2025-01-01"
 queue = "kinetix-telemetry-queue"
 max_batch_size = 25
 max_batch_timeout = 2
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kinetix-gate-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"

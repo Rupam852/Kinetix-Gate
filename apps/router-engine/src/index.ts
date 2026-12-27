@@ -1,7 +1,7 @@
 import { serve } from "@hono/node-server";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { createDb, providerKeys, requestLogs } from "@kinetix/db";
+import { createRemoteD1Db, providerKeys, requestLogs } from "@kinetix/db";
 import {
   decryptApiKey,
   estimateCostUsd,
@@ -11,19 +11,26 @@ import {
 } from "@kinetix/shared";
 
 const app = new Hono();
-const DATABASE_URL = process.env.DATABASE_URL ?? "";
 const MASTER_SECRET =
   process.env.KINETIX_MASTER_SECRET ?? "dev-master-secret-change-in-prod";
+
+function getDb() {
+  const accountId = process.env.CF_ACCOUNT_ID ?? "";
+  const databaseId = process.env.CF_D1_DATABASE_ID ?? "";
+  const apiToken = process.env.CF_API_TOKEN ?? "";
+  if (!accountId || !databaseId || !apiToken) return null;
+  return createRemoteD1Db({ accountId, databaseId, apiToken });
+}
 
 app.get("/health", (c) =>
   c.json({ ok: true, service: "kinetix-router-engine", role: "render-fallback" })
 );
 
 app.post("/v1/chat/completions", async (c) => {
-  if (!DATABASE_URL) {
-    return c.json({ error: "DATABASE_URL not configured" }, 500);
+  const db = getDb();
+  if (!db) {
+    return c.json({ error: "Cloudflare D1 credentials not configured" }, 500);
   }
-  const db = createDb(DATABASE_URL);
   const body = (await c.req.json()) as OpenAIChatRequest;
 
   const activeKeys = await db
@@ -88,7 +95,7 @@ app.post("/v1/chat/completions", async (c) => {
         latencyMs,
         promptTokens: json.usage?.prompt_tokens ?? 0,
         completionTokens: json.usage?.completion_tokens ?? 0,
-        costUsd: String(estimateCostUsd(providerId, totalTokens)),
+        costUsd: estimateCostUsd(providerId, totalTokens),
         workerRegion: process.env.RENDER_REGION ?? "render-node",
       });
 
