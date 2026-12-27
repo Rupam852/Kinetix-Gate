@@ -7,41 +7,55 @@ import { ArrowRight, ShieldCheck, Zap } from "lucide-react";
 interface CommandCenterViewProps {
   providers: ProviderSummary[];
   logs: ActivityLogEntry[];
+  totalKeysCount: number;
+  strategyLabel: string;
   onOpenPools: () => void;
 }
-
-const KPI_CARDS = [
-  {
-    label: "TOTAL REQUESTS (24H)",
-    value: "1,428,910",
-    delta: "+18.4% • 99.98% uptime",
-    accent: "text-sky-400",
-  },
-  {
-    label: "AVG P50 LATENCY",
-    value: "142 ms",
-    delta: "-24 ms vs direct SDK",
-    accent: "text-emerald-400",
-  },
-  {
-    label: "AUTO-FAILOVERS",
-    value: "312",
-    delta: "0 dropped • 429/5xx recovered",
-    accent: "text-amber-400",
-  },
-  {
-    label: "EST. COST SAVED",
-    value: "$418.90",
-    delta: "Speed & cheapest routing",
-    accent: "text-indigo-400",
-  },
-];
 
 export function CommandCenterView({
   providers,
   logs,
+  totalKeysCount,
+  strategyLabel,
   onOpenPools,
 }: CommandCenterViewProps) {
+  const totalRequests = logs.length;
+  const avgLatency =
+    logs.length > 0
+      ? Math.round(
+          logs.reduce((acc, l) => acc + (l.latencyMs ?? 0), 0) / logs.length
+        )
+      : 0;
+  const failovers = logs.filter((l) => (l.failoverHops ?? 0) > 0).length;
+  const totalCost = logs.reduce((acc, l) => acc + Number(l.costUsd ?? 0), 0);
+
+  const kpiCards = [
+    {
+      label: "RECENT REQUESTS",
+      value: totalRequests.toLocaleString(),
+      delta: `${providers.length} providers configured`,
+      accent: "text-sky-400",
+    },
+    {
+      label: "AVG LATENCY",
+      value: totalRequests > 0 ? `${avgLatency} ms` : "—",
+      delta: totalRequests > 0 ? "Measured across live requests" : "Waiting for traffic",
+      accent: "text-emerald-400",
+    },
+    {
+      label: "AUTO-FAILOVERS",
+      value: String(failovers),
+      delta: "429 / 5xx automatic hops",
+      accent: "text-amber-400",
+    },
+    {
+      label: "TOTAL COST",
+      value: `$${totalCost.toFixed(4)}`,
+      delta: `${totalKeysCount} active pool keys`,
+      accent: "text-indigo-400",
+    },
+  ];
+
   return (
     <div className="space-y-5">
       {/* KPI Row */}
@@ -49,7 +63,7 @@ export function CommandCenterView({
         aria-label="Gateway key metrics"
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {KPI_CARDS.map((kpi) => (
+        {kpiCards.map((kpi) => (
           <div
             key={kpi.label}
             className="rounded-xl border border-slate-800/80 bg-[#0D111C]/80 p-4 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-slate-700/80"
@@ -80,48 +94,62 @@ export function CommandCenterView({
               onClick={onOpenPools}
               className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-sky-400 hover:text-sky-300"
             >
-              <span>4 Providers • 21 Active Keys</span>
+              <span>
+                {providers.length} Providers • {totalKeysCount} Active Keys
+              </span>
               <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
 
           <div className="mt-4 space-y-2.5">
-            {providers.map((p) => {
-              const isHealthy = p.status === "HEALTHY";
-              return (
-                <div
-                  key={p.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#131928]/75 px-4 py-3 transition-colors hover:border-slate-700/80"
-                >
-                  <div>
-                    <div className="text-[13px] font-semibold text-slate-100">
-                      {p.name}
+            {providers.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-800 bg-[#131928]/40 px-4 py-6 text-center text-xs text-slate-500">
+                Connecting to Control API...
+              </div>
+            ) : (
+              providers.map((p) => {
+                const isHealthy = p.status === "HEALTHY";
+                return (
+                  <div
+                    key={p.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#131928]/75 px-4 py-3 transition-colors hover:border-slate-700/80"
+                  >
+                    <div>
+                      <div className="text-[13px] font-semibold text-slate-100">
+                        {p.name}
+                      </div>
+                      <div className="font-mono text-[11px] text-slate-500">
+                        {p.model}
+                      </div>
                     </div>
-                    <div className="font-mono text-[11px] text-slate-500">
-                      {p.model}
-                    </div>
-                  </div>
 
-                  <div className="flex items-center gap-4">
-                    <span className="font-mono text-xs text-slate-400">
-                      {p.healthyKeys}/{p.totalKeys} keys
-                    </span>
-                    <span className="font-mono text-xs font-bold text-sky-400">
-                      {p.p50LatencyMs} ms
-                    </span>
-                    <span
-                      className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
-                        isHealthy
-                          ? "bg-emerald-500/15 text-emerald-400"
-                          : "bg-amber-500/15 text-amber-400"
-                      }`}
-                    >
-                      {isHealthy ? "HEALTHY" : "1 COOLDOWN"}
-                    </span>
+                    <div className="flex items-center gap-4">
+                      <span className="font-mono text-xs text-slate-400">
+                        {p.healthyKeys}/{p.totalKeys} keys
+                      </span>
+                      <span className="font-mono text-xs font-bold text-sky-400">
+                        {p.p50LatencyMs > 0 ? `${p.p50LatencyMs} ms` : "—"}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
+                          p.totalKeys === 0
+                            ? "bg-slate-800 text-slate-400"
+                            : isHealthy
+                              ? "bg-emerald-500/15 text-emerald-400"
+                              : "bg-amber-500/15 text-amber-400"
+                        }`}
+                      >
+                        {p.totalKeys === 0
+                          ? "NO KEYS"
+                          : isHealthy
+                            ? "HEALTHY"
+                            : "COOLDOWN"}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
         </section>
 
@@ -134,7 +162,7 @@ export function CommandCenterView({
             <ShieldCheck className="h-4 w-4 text-sky-400" />
           </div>
           <div className="mt-1 font-mono text-xs font-medium text-sky-400">
-            Strategy: Speed + Least-Loaded Pool
+            Strategy: {strategyLabel}
           </div>
 
           <div className="mt-4 space-y-2.5">
@@ -143,7 +171,7 @@ export function CommandCenterView({
                 01 PRIMARY
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-100">
-                Cloudflare AI / Gemini (Fastest &lt;100ms)
+                Edge Gateway Worker (Upstash Redis Latency Scoring)
               </div>
             </div>
 
@@ -152,7 +180,7 @@ export function CommandCenterView({
                 02 ON 429 RATE LIMIT
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-100">
-                Rotate next healthy key in pool (0ms overhead)
+                30s cooldown in Redis + instant next-key rotation
               </div>
             </div>
 
@@ -161,7 +189,7 @@ export function CommandCenterView({
                 03 ON 5XX / TIMEOUT
               </div>
               <div className="mt-0.5 text-xs font-medium text-slate-100">
-                Failover → OpenRouter → Grok (xAI)
+                Automatic failover to Render Router Engine pool
               </div>
             </div>
           </div>
@@ -181,7 +209,7 @@ export function CommandCenterView({
             </h2>
           </div>
           <span className="font-mono text-[11px] text-slate-500">
-            Streaming via Telemetry Worker • Masked Keys
+            Streaming via Telemetry Worker • Cloudflare D1
           </span>
         </div>
 
@@ -191,99 +219,105 @@ export function CommandCenterView({
           aria-labelledby="live-activity-heading"
           className="activity-table-wrapper mt-4 max-h-[320px] overflow-auto"
         >
-          <table className="activity-table w-full border-separate border-spacing-y-1.5 text-left">
-            <thead className="sticky top-0 z-10 bg-[#0D111C]">
-              <tr className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                <th className="px-3 py-2">Time</th>
-                <th className="px-3 py-2">Model</th>
-                <th className="px-3 py-2">Provider</th>
-                <th className="px-3 py-2">Masked Key</th>
-                <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2">Hops</th>
-                <th className="px-3 py-2">Latency</th>
-                <th className="px-3 py-2">Tokens</th>
-                <th className="px-3 py-2 text-right">Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logs.map((log) => {
-                const recovered = Boolean(log.recoveredFrom);
-                return (
-                  <tr
-                    key={log.id}
-                    className="rounded-xl bg-[#131928]/70 text-xs transition-colors hover:bg-[#192136]/80"
-                  >
-                    <td
-                      data-label="Time"
-                      className="rounded-l-lg px-3 py-2.5 font-mono text-[11px] text-slate-500"
+          {logs.length === 0 ? (
+            <div className="rounded-xl border border-dashed border-slate-800 bg-[#131928]/40 px-4 py-8 text-center font-mono text-xs text-slate-500">
+              No live requests recorded yet. Send a request via API Playground or `/v1/chat/completions` to see real-time logs here.
+            </div>
+          ) : (
+            <table className="activity-table w-full border-separate border-spacing-y-1.5 text-left">
+              <thead className="sticky top-0 z-10 bg-[#0D111C]">
+                <tr className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <th className="px-3 py-2">Time</th>
+                  <th className="px-3 py-2">Model</th>
+                  <th className="px-3 py-2">Provider</th>
+                  <th className="px-3 py-2">Masked Key</th>
+                  <th className="px-3 py-2">Status</th>
+                  <th className="px-3 py-2">Hops</th>
+                  <th className="px-3 py-2">Latency</th>
+                  <th className="px-3 py-2">Tokens</th>
+                  <th className="px-3 py-2 text-right">Cost</th>
+                </tr>
+              </thead>
+              <tbody>
+                {logs.map((log) => {
+                  const recovered = Boolean(log.recoveredFrom);
+                  return (
+                    <tr
+                      key={log.id}
+                      className="rounded-xl bg-[#131928]/70 text-xs transition-colors hover:bg-[#192136]/80"
                     >
-                      {log.timestamp}
-                    </td>
-                    <td
-                      data-label="Model"
-                      className="px-3 py-2.5 font-mono text-xs font-medium text-slate-100"
-                    >
-                      {log.model}
-                    </td>
-                    <td
-                      data-label="Provider"
-                      className="px-3 py-2.5 font-medium text-slate-300"
-                    >
-                      {log.providerRoute}
-                    </td>
-                    <td
-                      data-label="Key"
-                      className="px-3 py-2.5 font-mono text-[11px] text-slate-500"
-                    >
-                      {log.maskedKey}
-                    </td>
-                    <td data-label="Status" className="px-3 py-2.5">
-                      <span
-                        className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
-                          recovered
-                            ? "bg-amber-500/15 text-amber-400"
-                            : "bg-emerald-500/15 text-emerald-400"
+                      <td
+                        data-label="Time"
+                        className="rounded-l-lg px-3 py-2.5 font-mono text-[11px] text-slate-500"
+                      >
+                        {log.timestamp}
+                      </td>
+                      <td
+                        data-label="Model"
+                        className="px-3 py-2.5 font-mono text-xs font-medium text-slate-100"
+                      >
+                        {log.model}
+                      </td>
+                      <td
+                        data-label="Provider"
+                        className="px-3 py-2.5 font-medium text-slate-300"
+                      >
+                        {log.providerRoute}
+                      </td>
+                      <td
+                        data-label="Key"
+                        className="px-3 py-2.5 font-mono text-[11px] text-slate-500"
+                      >
+                        {log.maskedKey}
+                      </td>
+                      <td data-label="Status" className="px-3 py-2.5">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 font-mono text-[10px] font-bold ${
+                            recovered
+                              ? "bg-amber-500/15 text-amber-400"
+                              : "bg-emerald-500/15 text-emerald-400"
+                          }`}
+                        >
+                          {recovered
+                            ? `${log.recoveredFrom} → ${log.statusCode}`
+                            : `${log.statusCode} OK`}
+                        </span>
+                      </td>
+                      <td
+                        data-label="Hops"
+                        className={`px-3 py-2.5 font-mono text-[11px] ${
+                          log.failoverHops > 0
+                            ? "font-semibold text-amber-400"
+                            : "text-slate-500"
                         }`}
                       >
-                        {recovered
-                          ? `${log.recoveredFrom} → ${log.statusCode}`
-                          : `${log.statusCode} OK`}
-                      </span>
-                    </td>
-                    <td
-                      data-label="Hops"
-                      className={`px-3 py-2.5 font-mono text-[11px] ${
-                        log.failoverHops > 0
-                          ? "font-semibold text-amber-400"
-                          : "text-slate-500"
-                      }`}
-                    >
-                      {log.failoverHops}{" "}
-                      {log.failoverHops === 1 ? "hop" : "hops"}
-                    </td>
-                    <td
-                      data-label="Latency"
-                      className="px-3 py-2.5 font-mono text-[11px] font-bold text-sky-400"
-                    >
-                      {log.latencyMs} ms
-                    </td>
-                    <td
-                      data-label="Tokens"
-                      className="px-3 py-2.5 font-mono text-[11px] text-slate-400"
-                    >
-                      {log.tokens.toLocaleString()} tok
-                    </td>
-                    <td
-                      data-label="Cost"
-                      className="rounded-r-lg px-3 py-2.5 text-right font-mono text-[11px] font-medium text-slate-200"
-                    >
-                      ${log.costUsd.toFixed(4)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                        {log.failoverHops}{" "}
+                        {log.failoverHops === 1 ? "hop" : "hops"}
+                      </td>
+                      <td
+                        data-label="Latency"
+                        className="px-3 py-2.5 font-mono text-[11px] font-bold text-sky-400"
+                      >
+                        {log.latencyMs} ms
+                      </td>
+                      <td
+                        data-label="Tokens"
+                        className="px-3 py-2.5 font-mono text-[11px] text-slate-400"
+                      >
+                        {log.tokens.toLocaleString()} tok
+                      </td>
+                      <td
+                        data-label="Cost"
+                        className="rounded-r-lg px-3 py-2.5 text-right font-mono text-[11px] font-medium text-slate-200"
+                      >
+                        ${Number(log.costUsd ?? 0).toFixed(4)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </section>
     </div>

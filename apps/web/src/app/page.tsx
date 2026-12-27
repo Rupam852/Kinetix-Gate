@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import type {
   ActivityLogEntry,
   ApiKeyPoolEntry,
+  ProviderId,
+  ProviderSummary,
   RoutingStrategy,
 } from "@kinetix/shared";
 import { Check, Copy, Pause, Play, Plus } from "lucide-react";
@@ -13,15 +15,50 @@ import { PlaygroundView } from "@/components/PlaygroundView";
 import { ProviderPoolsView } from "@/components/ProviderPoolsView";
 import { RoutingPolicyView } from "@/components/RoutingPolicyView";
 import { Sidebar, type NavTab } from "@/components/Sidebar";
-import {
-  INITIAL_LOGS,
-  KEY_POOL,
-  PROVIDERS,
-} from "@/data/mockGatewayData";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 const GATEWAY_URL =
-  process.env.NEXT_PUBLIC_GATEWAY_URL ?? "https://gate.kinetix.ai/v1";
+  process.env.NEXT_PUBLIC_GATEWAY_URL ??
+  "https://kinetix-gateway-worker.rupambairagya.workers.dev/v1";
+
+interface RawProviderRow {
+  id: ProviderId;
+  name: string;
+  defaultModel: string;
+  enabled: boolean;
+}
+
+interface RawLogRow {
+  id: string;
+  createdAt?: string | number;
+  model: string;
+  providerRoute: string;
+  maskedKey: string;
+  statusCode: number;
+  recoveredFrom?: number | null;
+  failoverHops: number;
+  latencyMs: number;
+  promptTokens?: number;
+  completionTokens?: number;
+  costUsd: number;
+}
+
+function mapLog(r: RawLogRow): ActivityLogEntry {
+  const dt = r.createdAt ? new Date(r.createdAt) : new Date();
+  return {
+    id: r.id,
+    timestamp: dt.toLocaleTimeString("en-GB", { hour12: false }),
+    model: r.model,
+    providerRoute: r.providerRoute,
+    maskedKey: r.maskedKey,
+    statusCode: r.statusCode,
+    recoveredFrom: r.recoveredFrom ?? undefined,
+    failoverHops: r.failoverHops,
+    latencyMs: r.latencyMs,
+    tokens: (r.promptTokens ?? 0) + (r.completionTokens ?? 0),
+    costUsd: Number(r.costUsd ?? 0),
+  };
+}
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
@@ -29,15 +66,16 @@ export default function HomePage() {
   const [copied, setCopied] = useState(false);
   const [strategy, setStrategy] =
     useState<RoutingStrategy>("speed-availability");
-  const [keys, setKeys] = useState<ApiKeyPoolEntry[]>(KEY_POOL);
-  const [logs, setLogs] = useState<ActivityLogEntry[]>(INITIAL_LOGS);
+  const [rawProviders, setRawProviders] = useState<RawProviderRow[]>([]);
+  const [keys, setKeys] = useState<ApiKeyPoolEntry[]>([]);
+  const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [isLiveApi, setIsLiveApi] = useState(false);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newKeyLabel, setNewKeyLabel] = useState("");
   const [newKeySecret, setNewKeySecret] = useState("");
-  const [newKeyProvider, setNewKeyProvider] = useState<
-    "gemini" | "cloudflare" | "grok" | "openrouter"
-  >("gemini");
+  const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
+  const [savingKey, setSavingKey] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!CONTROL_API_URL) return;
@@ -48,7 +86,10 @@ export default function HomePage() {
       .then((data) => {
         if (!active || !data) return;
         setIsLiveApi(true);
-        if (Array.isArray(data.keys) && data.keys.length > 0) {
+        if (Array.isArray(data.providers)) {
+          setRawProviders(data.providers);
+        }
+        if (Array.isArray(data.keys)) {
           setKeys(
             data.keys.map((k: ApiKeyPoolEntry) => ({
               ...k,
@@ -57,23 +98,27 @@ export default function HomePage() {
             }))
           );
         }
-        if (Array.isArray(data.logs) && data.logs.length > 0) {
-          setLogs(data.logs);
+        if (Array.isArray(data.logs)) {
+          setLogs(data.logs.map(mapLog));
         }
         if (data.policy?.strategy) {
           setStrategy(data.policy.strategy);
         }
       })
       .catch(() => {
-        // Keep demo preview state when Control API is not running locally
+        setIsLiveApi(false);
       });
 
     const sse = new EventSource(`${CONTROL_API_URL}/api/logs/stream`);
     sse.addEventListener("logs", (ev) => {
       try {
-        const incoming = JSON.parse(ev.data) as ActivityLogEntry[];
-        if (Array.isArray(incoming) && incoming.length > 0) {
-          setLogs((prev) => [...incoming, ...prev].slice(0, 50));
+        const incoming = (JSON.parse(ev.data) as RawLogRow[]).map(mapLog);
+        if (incoming.length > 0) {
+          setLogs((prev) => {
+            const seen = new Set(prev.map((p) => p.id));
+            const unique = incoming.filter((i) => !seen.has(i.id));
+            return [...unique, ...prev].slice(0, 50);
+          });
         }
       } catch {
         // Ignore malformed SSE frame
@@ -86,13 +131,38 @@ export default function HomePage() {
     };
   }, []);
 
+  const providerSummaries: ProviderSummary[] = rawProviders.map((p) => {
+    const pKeys = keys.filter((k) => k.providerId === p.id);
+    const healthyCount = pKeys.filter((k) => k.state === "HEALTHY").length;
+    const pLogs = logs.filter((l) =>
+      l.providerRoute.toLowerCase().includes(p.id)
+    );
+    const avgLat =
+      pLogs.length > 0
+        ? Math.round(
+            pLogs.reduce((acc, l) => acc + l.latencyMs, 0) / pLogs.length
+          )
+        : 0;
+    return {
+      id: p.id,
+      name: p.name,
+      model: p.defaultModel,
+      healthyKeys: healthyCount,
+      totalKeys: pKeys.length,
+      p50LatencyMs: avgLat,
+      uptimePct: 100,
+      status:
+        pKeys.length > 0 && healthyCount === 0 ? "COOLDOWN" : "HEALTHY",
+    };
+  });
+
   const copyEndpoint = async () => {
     try {
       await navigator.clipboard.writeText(GATEWAY_URL);
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      // Clipboard may be unavailable in restricted contexts
+      // Clipboard unavailable
     }
   };
 
@@ -106,58 +176,56 @@ export default function HomePage() {
         body: JSON.stringify({ strategy: next }),
       });
     } catch {
-      // Non-blocking in demo mode
+      // Ignore network error
+    }
+  };
+
+  const handleDeleteKey = async (id: string) => {
+    setKeys((prev) => prev.filter((k) => k.id !== id));
+    if (!CONTROL_API_URL) return;
+    try {
+      await fetch(`${CONTROL_API_URL}/api/keys/${id}`, { method: "DELETE" });
+    } catch {
+      // Ignore network error
     }
   };
 
   const handleAddKey = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newKeyLabel.trim()) return;
-
-    if (CONTROL_API_URL && newKeySecret.trim()) {
-      try {
-        const res = await fetch(`${CONTROL_API_URL}/api/keys`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            providerId: newKeyProvider,
-            label: newKeyLabel.trim(),
-            rawKey: newKeySecret.trim(),
-          }),
-        });
-        if (res.ok) {
-          const created = (await res.json()) as ApiKeyPoolEntry;
-          setKeys((prev) => [
-            { ...created, rpmUsed: 0, state: "HEALTHY" },
-            ...prev,
-          ]);
-          setNewKeyLabel("");
-          setNewKeySecret("");
-          setShowAddModal(false);
-          return;
-        }
-      } catch {
-        // Fall through to local state update
-      }
+    if (!newKeyLabel.trim() || !newKeySecret.trim() || !CONTROL_API_URL) {
+      setFormError("Please enter both a label and a valid API key.");
+      return;
     }
-
-    setKeys((prev) => [
-      {
-        id: `key-${Date.now()}`,
-        label: newKeyLabel.trim(),
-        providerId: newKeyProvider,
-        maskedKey: "kg_••••new1",
-        environment: "PROD",
-        rpmUsed: 0,
-        rpmLimit: 2000,
-        weightPct: 25,
-        state: "HEALTHY",
-      },
-      ...prev,
-    ]);
-    setNewKeyLabel("");
-    setNewKeySecret("");
-    setShowAddModal(false);
+    setSavingKey(true);
+    setFormError(null);
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/api/keys`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          providerId: newKeyProvider,
+          label: newKeyLabel.trim(),
+          rawKey: newKeySecret.trim(),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        setFormError(err || "Failed to save key");
+        return;
+      }
+      const created = (await res.json()) as ApiKeyPoolEntry;
+      setKeys((prev) => [
+        { ...created, rpmUsed: 0, state: "HEALTHY" },
+        ...prev,
+      ]);
+      setNewKeyLabel("");
+      setNewKeySecret("");
+      setShowAddModal(false);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : "Network error");
+    } finally {
+      setSavingKey(false);
+    }
   };
 
   const pageMeta: Record<NavTab, { title: string; subtitle: string }> = {
@@ -199,11 +267,10 @@ export default function HomePage() {
         <Sidebar
           activeTab={activeTab}
           onSelectTab={setActiveTab}
-          providerCount={PROVIDERS.length}
+          providerCount={providerSummaries.length}
         />
 
         <main className="flex-1 px-5 py-6 sm:px-8">
-          {/* Top Header */}
           <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
               <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-slate-50 sm:text-[26px]">
@@ -215,7 +282,6 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* WCAG 2.2.2 Motion Pause/Play Control */}
               <button
                 type="button"
                 onClick={() => setMotionPaused((p) => !p)}
@@ -234,7 +300,6 @@ export default function HomePage() {
                 )}
               </button>
 
-              {/* Endpoint Pill */}
               <button
                 type="button"
                 onClick={copyEndpoint}
@@ -242,7 +307,7 @@ export default function HomePage() {
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    isLiveApi ? "bg-emerald-400" : "bg-sky-400"
+                    isLiveApi ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
                 <span>{GATEWAY_URL}</span>
@@ -253,7 +318,6 @@ export default function HomePage() {
                 )}
               </button>
 
-              {/* Primary CTA */}
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
@@ -265,26 +329,30 @@ export default function HomePage() {
             </div>
           </header>
 
-          {/* Active View */}
           {(activeTab === "overview" || activeTab === "activity") && (
             <CommandCenterView
-              providers={PROVIDERS}
+              providers={providerSummaries}
               logs={logs}
+              totalKeysCount={keys.length}
+              strategyLabel={strategy}
               onOpenPools={() => setActiveTab("pools")}
             />
           )}
-          {activeTab === "pools" && <ProviderPoolsView keys={keys} />}
+          {activeTab === "pools" && (
+            <ProviderPoolsView keys={keys} onDeleteKey={handleDeleteKey} />
+          )}
           {activeTab === "routing" && (
             <RoutingPolicyView
               strategy={strategy}
               onChangeStrategy={handleStrategyChange}
             />
           )}
-          {activeTab === "playground" && <PlaygroundView />}
+          {activeTab === "playground" && (
+            <PlaygroundView gatewayUrl={GATEWAY_URL} />
+          )}
         </main>
       </div>
 
-      {/* Add Key Modal */}
       {showAddModal && (
         <div
           role="dialog"
@@ -313,13 +381,7 @@ export default function HomePage() {
                 id="key-provider"
                 value={newKeyProvider}
                 onChange={(e) =>
-                  setNewKeyProvider(
-                    e.target.value as
-                      | "gemini"
-                      | "cloudflare"
-                      | "grok"
-                      | "openrouter"
-                  )
+                  setNewKeyProvider(e.target.value as ProviderId)
                 }
                 className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 text-xs text-slate-100"
               >
@@ -327,6 +389,7 @@ export default function HomePage() {
                 <option value="cloudflare">Cloudflare Workers AI</option>
                 <option value="grok">Grok (xAI)</option>
                 <option value="openrouter">OpenRouter</option>
+                <option value="custom">Custom OpenAI-Compatible</option>
               </select>
             </div>
             <div>
@@ -339,7 +402,7 @@ export default function HomePage() {
               <input
                 id="key-label"
                 type="text"
-                placeholder="e.g. prod-gemini-primary-03"
+                placeholder="e.g. prod-gemini-primary-01"
                 value={newKeyLabel}
                 onChange={(e) => setNewKeyLabel(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
@@ -356,12 +419,18 @@ export default function HomePage() {
               <input
                 id="key-secret"
                 type="password"
-                placeholder="Paste provider API key (optional in demo)"
+                placeholder="Paste provider API key"
                 value={newKeySecret}
                 onChange={(e) => setNewKeySecret(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                required
               />
             </div>
+            {formError && (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {formError}
+              </div>
+            )}
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
@@ -372,9 +441,10 @@ export default function HomePage() {
               </button>
               <button
                 type="submit"
-                className="rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300"
+                disabled={savingKey}
+                className="rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 disabled:opacity-60"
               >
-                Save to Vault
+                {savingKey ? "Encrypting..." : "Save to Vault"}
               </button>
             </div>
           </form>

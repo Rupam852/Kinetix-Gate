@@ -3,42 +3,44 @@
 import React, { useState } from "react";
 import { Play, Terminal } from "lucide-react";
 
-export function PlaygroundView() {
+interface PlaygroundViewProps {
+  gatewayUrl: string;
+}
+
+export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
   const [model, setModel] = useState("auto/fastest");
   const [prompt, setPrompt] = useState(
-    "Explain how Kinetix Gate eliminates 429 rate-limit downtime."
+    "Hello from Kinetix Gate! Reply in one short sentence."
   );
+  const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
 
-  const runSimulation = () => {
-    setOutput(
-      JSON.stringify(
-        {
-          id: "kg-chatcmpl-9f2a1c",
-          object: "chat.completion",
+  const runLiveRequest = async () => {
+    setLoading(true);
+    setOutput(null);
+    const endpoint = `${gatewayUrl.replace(/\/$/, "")}/chat/completions`;
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
           model,
-          kinetix_meta: {
-            routed_provider: "google-gemini",
-            masked_key: "AIza••••9a4f",
-            failover_hops: 0,
-            ttfb_ms: 92,
-            edge_worker: "gateway-worker-sin",
-          },
-          choices: [
-            {
-              index: 0,
-              message: {
-                role: "assistant",
-                content:
-                  "Kinetix Gate pools multiple API keys per provider in Redis and intercepts HTTP 429/5xx at the edge, rotating to the next healthy key or fallback provider in <5ms with zero dropped client requests.",
-              },
-            },
-          ],
-        },
-        null,
-        2
-      )
-    );
+          messages: [{ role: "user", content: prompt }],
+        }),
+      });
+      const text = await res.text();
+      try {
+        setOutput(JSON.stringify(JSON.parse(text), null, 2));
+      } catch {
+        setOutput(text);
+      }
+    } catch (err) {
+      setOutput(
+        `Request failed: ${err instanceof Error ? err.message : String(err)}`
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -47,7 +49,7 @@ export function PlaygroundView() {
         <div className="flex items-center gap-2">
           <Terminal className="h-4 w-4 text-sky-400" />
           <h2 className="text-[15px] font-semibold text-slate-50">
-            Unified OpenAI-Compatible Endpoint
+            Live OpenAI-Compatible Endpoint
           </h2>
         </div>
 
@@ -69,11 +71,11 @@ export function PlaygroundView() {
                 auto/fastest (Speed &amp; Availability)
               </option>
               <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-              <option value="llama-3.3-70b-fp8">
+              <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">
                 llama-3.3-70b-fp8 (Cloudflare AI)
               </option>
               <option value="grok-3-fast">grok-3-fast (xAI)</option>
-              <option value="claude-3.7-sonnet">
+              <option value="anthropic/claude-3.7-sonnet">
                 claude-3.7-sonnet (OpenRouter)
               </option>
             </select>
@@ -97,22 +99,23 @@ export function PlaygroundView() {
 
           <button
             type="button"
-            onClick={runSimulation}
-            className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-300"
+            disabled={loading}
+            onClick={runLiveRequest}
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-sky-300 disabled:opacity-60"
           >
             <Play className="h-3.5 w-3.5" />
-            <span>Test Gateway Route</span>
+            <span>{loading ? "Routing..." : "Send Live Request"}</span>
           </button>
         </div>
       </section>
 
       <section className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-5 backdrop-blur-md lg:col-span-6">
         <div className="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-          Response &amp; Routing Telemetry
+          Live Gateway Response
         </div>
         <pre className="mt-3 max-h-[300px] overflow-auto rounded-xl border border-slate-800/80 bg-[#07090E]/90 p-4 font-mono text-[11px] leading-relaxed text-sky-300">
           {output ??
-            `// POST https://gate.kinetix.ai/v1/chat/completions\n// Click "Test Gateway Route" to inspect routing metadata.`}
+            `// POST ${gatewayUrl.replace(/\/$/, "")}/chat/completions\n// Click "Send Live Request" to test your deployed gateway.`}
         </pre>
       </section>
     </div>
