@@ -35,7 +35,6 @@ export function CommandCenterView({
         )
       : 0;
   const failovers = logs.filter((l) => (l.failoverHops ?? 0) > 0).length;
-  const totalCost = logs.reduce((acc, l) => acc + Number(l.costUsd ?? 0), 0);
 
   const kpiCards = [
     {
@@ -55,7 +54,7 @@ export function CommandCenterView({
         totalRequests > 0 ? "Measured end-to-end" : "Waiting for requests",
       stateLabel: totalRequests > 0 ? "HEALTHY" : "STANDBY",
       stateTone:
-        "bg-sky-500/15 text-sky-700 dark:text-sky-300",
+        "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300",
     },
     {
       label: "AUTO-FAILOVERS",
@@ -67,16 +66,6 @@ export function CommandCenterView({
           ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
           : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400",
     },
-    {
-      label: "EST. COST",
-      value: `$${totalCost.toFixed(4)}`,
-      delta: `${totalKeysCount} pool keys stored`,
-      stateLabel: totalKeysCount > 0 ? "PROTECTED" : "NEEDS KEYS",
-      stateTone:
-        totalKeysCount > 0
-          ? "bg-indigo-500/15 text-indigo-700 dark:text-indigo-300"
-          : "bg-amber-500/15 text-amber-700 dark:text-amber-400",
-    },
   ];
 
   return (
@@ -84,7 +73,7 @@ export function CommandCenterView({
       {/* Bento KPI Row */}
       <section
         aria-label="Gateway key metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-3"
       >
         {kpiCards.map((kpi) => (
           <div
