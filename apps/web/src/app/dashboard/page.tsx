@@ -74,6 +74,57 @@ function mapLog(r: RawLogRow): ActivityLogEntry {
   };
 }
 
+function getModelOptionsForProvider(providerId: ProviderId) {
+  const presets: Record<ProviderId, Array<{ value: string; label: string }>> = {
+    gemini: [
+      { value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
+      { value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+      { value: "gemini-2.0-flash", label: "gemini-2.0-flash" },
+    ],
+    cloudflare: [
+      {
+        value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+        label: "llama-3.3-70b-instruct-fp8-fast",
+      },
+      {
+        value: "@cf/meta/llama-3.1-8b-instruct-fast",
+        label: "llama-3.1-8b-instruct-fast",
+      },
+    ],
+    grok: [
+      { value: "grok-3-fast", label: "grok-3-fast" },
+      { value: "grok-3", label: "grok-3" },
+    ],
+    openrouter: [
+      {
+        value: "anthropic/claude-3.7-sonnet",
+        label: "anthropic/claude-3.7-sonnet",
+      },
+      { value: "openai/gpt-4o-mini", label: "openai/gpt-4o-mini" },
+      { value: "deepseek/deepseek-r1", label: "deepseek/deepseek-r1" },
+    ],
+    nvidia: [
+      {
+        value: "meta/llama-3.1-70b-instruct",
+        label: "meta/llama-3.1-70b-instruct",
+      },
+      {
+        value: "meta/llama-3.3-70b-instruct",
+        label: "meta/llama-3.3-70b-instruct",
+      },
+      { value: "deepseek-ai/deepseek-r1", label: "deepseek-ai/deepseek-r1" },
+    ],
+    custom: [
+      { value: "gpt-4o-mini", label: "gpt-4o-mini" },
+      { value: "gpt-4o", label: "gpt-4o" },
+    ],
+  };
+  return [
+    ...presets[providerId],
+    { value: "__custom__", label: "Custom Model (Type your own)" },
+  ];
+}
+
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
   const [loadingData, setLoadingData] = useState(true);
@@ -93,6 +144,8 @@ export default function DashboardPage() {
   const [editRawKey, setEditRawKey] = useState("");
   const [editRpmLimit, setEditRpmLimit] = useState(2000);
   const [editWeightPct, setEditWeightPct] = useState(25);
+  const [editModelChoice, setEditModelChoice] = useState("gemini-2.5-pro");
+  const [editCustomModel, setEditCustomModel] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState("");
@@ -499,6 +552,19 @@ export default function DashboardPage() {
     setEditRawKey("");
     setEditRpmLimit(entry.rpmLimit);
     setEditWeightPct(entry.weightPct);
+    const currentModel =
+      rawProviders.find((p) => p.id === entry.providerId)?.defaultModel ?? "";
+    const options = getModelOptionsForProvider(entry.providerId);
+    const matchesPreset = options.some(
+      (o) => o.value !== "__custom__" && o.value === currentModel
+    );
+    if (matchesPreset) {
+      setEditModelChoice(currentModel);
+      setEditCustomModel("");
+    } else {
+      setEditModelChoice("__custom__");
+      setEditCustomModel(currentModel);
+    }
     setEditError(null);
   };
 
@@ -517,6 +583,10 @@ export default function DashboardPage() {
     if (!CONTROL_API_URL || !token) return;
     setSavingEdit(true);
     setEditError(null);
+    const resolvedEditModel =
+      editModelChoice === "__custom__"
+        ? editCustomModel.trim() || undefined
+        : editModelChoice;
     try {
       const res = await fetch(`${CONTROL_API_URL}/api/keys/${editingKey.id}`, {
         method: "PATCH",
@@ -529,6 +599,7 @@ export default function DashboardPage() {
           rpmLimit: Math.max(1, Number(editRpmLimit) || 2000),
           weightPct: Math.min(100, Math.max(1, Number(editWeightPct) || 25)),
           ...(editRawKey.trim() ? { rawKey: editRawKey.trim() } : {}),
+          ...(resolvedEditModel ? { defaultModel: resolvedEditModel } : {}),
         }),
       });
       if (!res.ok) {
@@ -540,6 +611,15 @@ export default function DashboardPage() {
       setKeys((prev) =>
         prev.map((k) => (k.id === updated.id ? { ...k, ...updated } : k))
       );
+      if (resolvedEditModel) {
+        setRawProviders((prev) =>
+          prev.map((p) =>
+            p.id === updated.providerId
+              ? { ...p, defaultModel: resolvedEditModel }
+              : p
+          )
+        );
+      }
       setEditingKey(null);
     } catch (err) {
       setEditError(err instanceof Error ? err.message : "Network error");
@@ -783,68 +863,7 @@ export default function DashboardPage() {
                 className="mt-1"
                 value={newKeyModelChoice}
                 onChange={(val) => setNewKeyModelChoice(val)}
-                options={[
-                  ...(newKeyProvider === "gemini"
-                    ? [
-                        { value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
-                        { value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
-                        { value: "gemini-2.0-flash", label: "gemini-2.0-flash" },
-                      ]
-                    : newKeyProvider === "cloudflare"
-                      ? [
-                          {
-                            value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-                            label: "llama-3.3-70b-instruct-fp8-fast",
-                          },
-                          {
-                            value: "@cf/meta/llama-3.1-8b-instruct-fast",
-                            label: "llama-3.1-8b-instruct-fast",
-                          },
-                        ]
-                      : newKeyProvider === "grok"
-                        ? [
-                            { value: "grok-3-fast", label: "grok-3-fast" },
-                            { value: "grok-3", label: "grok-3" },
-                          ]
-                        : newKeyProvider === "openrouter"
-                          ? [
-                              {
-                                value: "anthropic/claude-3.7-sonnet",
-                                label: "anthropic/claude-3.7-sonnet",
-                              },
-                              {
-                                value: "openai/gpt-4o-mini",
-                                label: "openai/gpt-4o-mini",
-                              },
-                              {
-                                value: "deepseek/deepseek-r1",
-                                label: "deepseek/deepseek-r1",
-                              },
-                            ]
-                          : newKeyProvider === "nvidia"
-                            ? [
-                                {
-                                  value: "meta/llama-3.1-70b-instruct",
-                                  label: "meta/llama-3.1-70b-instruct",
-                                },
-                                {
-                                  value: "meta/llama-3.3-70b-instruct",
-                                  label: "meta/llama-3.3-70b-instruct",
-                                },
-                                {
-                                  value: "deepseek-ai/deepseek-r1",
-                                  label: "deepseek-ai/deepseek-r1",
-                                },
-                              ]
-                            : [
-                                { value: "gpt-4o-mini", label: "gpt-4o-mini" },
-                                { value: "gpt-4o", label: "gpt-4o" },
-                              ]),
-                  {
-                    value: "__custom__",
-                    label: "Custom Model (Type your own)",
-                  },
-                ]}
+                options={getModelOptionsForProvider(newKeyProvider)}
               />
               {newKeyModelChoice === "__custom__" && (
                 <input
@@ -972,6 +991,31 @@ export default function DashboardPage() {
                 placeholder="Enter key label"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
               />
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-key-model"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Model
+              </label>
+              <CustomSelect
+                id="edit-key-model"
+                className="mt-1"
+                value={editModelChoice}
+                onChange={(val) => setEditModelChoice(val)}
+                options={getModelOptionsForProvider(editingKey.providerId)}
+              />
+              {editModelChoice === "__custom__" && (
+                <input
+                  type="text"
+                  placeholder="Enter custom model name"
+                  value={editCustomModel}
+                  onChange={(e) => setEditCustomModel(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                />
+              )}
             </div>
 
             <div>

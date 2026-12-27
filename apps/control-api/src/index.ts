@@ -701,6 +701,7 @@ const updateKeySchema = z.object({
   rpmLimit: z.number().int().positive().optional(),
   weightPct: z.number().int().min(1).max(100).optional(),
   isActive: z.boolean().optional(),
+  defaultModel: z.string().trim().min(1).max(120).optional(),
 });
 
 app.patch("/api/keys/:id", async (c) => {
@@ -735,6 +736,12 @@ app.patch("/api/keys/:id", async (c) => {
     .returning();
 
   if (!updated) return c.json({ error: "Not found" }, 404);
+  if (parsed.data.defaultModel) {
+    await db
+      .update(providers)
+      .set({ defaultModel: parsed.data.defaultModel })
+      .where(eq(providers.id, updated.providerId));
+  }
   return c.json({
     id: updated.id,
     providerId: updated.providerId,
