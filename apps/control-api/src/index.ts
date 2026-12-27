@@ -134,15 +134,38 @@ app.get("/auth/github/callback", async (c) => {
     avatar_url?: string;
   };
 
+  let email = ghUser.email;
+  if (!email) {
+    try {
+      const emailsRes = await fetch("https://api.github.com/user/emails", {
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+          "User-Agent": "Kinetix-Gate",
+        },
+      });
+      const emails = (await emailsRes.json()) as Array<{
+        email: string;
+        primary: boolean;
+        verified: boolean;
+      }>;
+      const primary = emails.find((e) => e.primary && e.verified) ?? emails[0];
+      email = primary?.email;
+    } catch {}
+  }
+  email = (email ?? `${ghUser.login}@users.noreply.github.com`).toLowerCase();
+
   const db = getDb();
   const providerUserId = String(ghUser.id);
-  const existing = await db
+  const existingByProvider = await db
     .select()
     .from(users)
     .where(and(eq(users.authProvider, "github"), eq(users.providerUserId, providerUserId)));
+  const existingByEmail =
+    existingByProvider.length > 0
+      ? existingByProvider
+      : await db.select().from(users).where(eq(users.email, email));
 
-  let userId = existing[0]?.id;
-  const email = ghUser.email ?? `${ghUser.login}@users.noreply.github.com`;
+  let userId = existingByEmail[0]?.id;
   const name = ghUser.name ?? ghUser.login;
 
   if (!userId) {
@@ -219,20 +242,25 @@ app.get("/auth/google/callback", async (c) => {
     picture?: string;
   };
 
+  const email = gUser.email.toLowerCase();
   const db = getDb();
-  const existing = await db
+  const existingByProvider = await db
     .select()
     .from(users)
     .where(and(eq(users.authProvider, "google"), eq(users.providerUserId, gUser.id)));
+  const existingByEmail =
+    existingByProvider.length > 0
+      ? existingByProvider
+      : await db.select().from(users).where(eq(users.email, email));
 
-  let userId = existing[0]?.id;
-  const name = gUser.name ?? gUser.email.split("@")[0];
+  let userId = existingByEmail[0]?.id;
+  const name = gUser.name ?? email.split("@")[0];
 
   if (!userId) {
     const [inserted] = await db
       .insert(users)
       .values({
-        email: gUser.email,
+        email,
         name,
         avatarUrl: gUser.picture ?? null,
         authProvider: "google",
