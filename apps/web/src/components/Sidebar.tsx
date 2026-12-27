@@ -5,11 +5,11 @@ import {
   Activity,
   Cpu,
   GitBranch,
-  KeyRound,
   Layers,
   Terminal,
   Zap,
 } from "lucide-react";
+import { KinetixLogo } from "@/components/KinetixLogo";
 
 export type NavTab =
   | "overview"
@@ -60,9 +60,7 @@ export function Sidebar({
       <div className="space-y-6">
         {/* Brand */}
         <div className="flex items-center gap-3 px-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-500/40 bg-sky-500/10 dark:border-sky-400/40 dark:bg-sky-400/10 dark:shadow-[0_0_20px_rgba(56,189,248,0.18)]">
-            <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-          </div>
+          <KinetixLogo className="h-9 w-9 rounded-xl shadow-xs" />
           <div>
             <div className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-slate-900 dark:text-slate-50">
               Kinetix Gate

@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { KinetixLogo } from "@/components/KinetixLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { WorkflowVisualizer } from "@/components/WorkflowVisualizer";
 
@@ -120,9 +121,7 @@ export default function LandingPage() {
         {/* Sticky Floating Rounded-Square Navbar */}
         <header className="sticky top-4 z-50 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white/85 px-5 py-3 shadow-[0_10px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#0B0F1A]/85 dark:shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sky-500/40 bg-sky-500/10 dark:border-sky-400/40 dark:bg-sky-400/10">
-              <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-            </div>
+            <KinetixLogo className="h-8 w-8 rounded-xl shadow-xs" />
             <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-base">
               Kinetix Gate
             </span>
@@ -334,9 +333,7 @@ export default function LandingPage() {
         <footer className="mt-10 rounded-2xl border border-slate-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/40 bg-sky-500/10 dark:border-sky-400/40 dark:bg-sky-400/10">
-                <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
-              </div>
+              <KinetixLogo className="h-9 w-9 rounded-xl shadow-xs" />
               <div>
                 <div className="font-[family-name:var(--font-display)] text-sm font-bold text-slate-900 dark:text-slate-50">
                   Kinetix Gate
