@@ -8,6 +8,7 @@ import type {
   ProviderId,
   ProviderSummary,
   RoutingStrategy,
+  VirtualKeyEntry,
 } from "@kinetix/shared";
 import QRCode from "qrcode";
 import { Check, Copy, Plus, X } from "lucide-react";
@@ -18,6 +19,7 @@ import { ProviderPoolsView } from "@/components/ProviderPoolsView";
 import { RoutingPolicyView } from "@/components/RoutingPolicyView";
 import { Sidebar, type NavTab } from "@/components/Sidebar";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { VirtualKeysView } from "@/components/VirtualKeysView";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL ?? "";
@@ -77,6 +79,7 @@ export default function DashboardPage() {
     useState<RoutingStrategy>("speed-availability");
   const [rawProviders, setRawProviders] = useState<RawProviderRow[]>([]);
   const [keys, setKeys] = useState<ApiKeyPoolEntry[]>([]);
+  const [virtualKeys, setVirtualKeys] = useState<VirtualKeyEntry[]>([]);
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [isLiveApi, setIsLiveApi] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
@@ -151,6 +154,7 @@ export default function DashboardPage() {
           );
         }
         if (Array.isArray(data.logs)) setLogs(data.logs.map(mapLog));
+        if (Array.isArray(data.virtualKeys)) setVirtualKeys(data.virtualKeys);
         if (data.policy?.strategy) setStrategy(data.policy.strategy);
       })
       .catch(() => setIsLiveApi(false));
@@ -377,6 +381,54 @@ export default function DashboardPage() {
     }
   };
 
+  const handleCreateVirtualKey = async (
+    name: string,
+    rateLimitRpm: number
+  ): Promise<string | null> => {
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    if (!CONTROL_API_URL || !token) return null;
+    const res = await fetch(`${CONTROL_API_URL}/api/virtual-keys`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ name, rateLimitRpm }),
+    });
+    if (!res.ok) return null;
+    const data = await res.json();
+    if (data.virtualKey) {
+      setVirtualKeys((prev) => [data.virtualKey, ...prev]);
+    }
+    return data.rawKey ?? null;
+  };
+
+  const handleToggleVirtualKey = async (id: string, nextActive: boolean) => {
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    setVirtualKeys((prev) =>
+      prev.map((vk) => (vk.id === id ? { ...vk, isActive: nextActive } : vk))
+    );
+    if (!CONTROL_API_URL || !token) return;
+    await fetch(`${CONTROL_API_URL}/api/virtual-keys/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ isActive: nextActive }),
+    });
+  };
+
+  const handleDeleteVirtualKey = async (id: string) => {
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    setVirtualKeys((prev) => prev.filter((vk) => vk.id !== id));
+    if (!CONTROL_API_URL || !token) return;
+    await fetch(`${CONTROL_API_URL}/api/virtual-keys/${id}`, {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  };
+
   const signOut = () => {
     localStorage.removeItem("kinetix_session");
     setUser(null);
@@ -404,6 +456,11 @@ export default function DashboardPage() {
       title: "Multi-Key Provider Pools",
       subtitle:
         "Multiply rate-limit headroom, isolate environments, and track per-key health",
+    },
+    keys: {
+      title: "Application API Keys",
+      subtitle:
+        "Issue per-app kg_... virtual keys with isolated RPM limits and instant revocation",
     },
     routing: {
       title: "Routing & Failover Policy",
@@ -492,6 +549,15 @@ export default function DashboardPage() {
           )}
           {activeTab === "pools" && (
             <ProviderPoolsView keys={keys} onDeleteKey={handleDeleteKey} />
+          )}
+          {activeTab === "keys" && (
+            <VirtualKeysView
+              virtualKeys={virtualKeys}
+              gatewayUrl={GATEWAY_URL}
+              onCreateKey={handleCreateVirtualKey}
+              onToggleKey={handleToggleVirtualKey}
+              onDeleteKey={handleDeleteVirtualKey}
+            />
           )}
           {activeTab === "routing" && (
             <RoutingPolicyView

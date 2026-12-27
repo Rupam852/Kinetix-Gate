@@ -4,6 +4,7 @@ import React from "react";
 import {
   Activity,
   GitBranch,
+  KeyRound,
   Layers,
   LogOut,
   ShieldCheck,
@@ -16,6 +17,7 @@ import { KinetixLogo } from "@/components/KinetixLogo";
 export type NavTab =
   | "overview"
   | "pools"
+  | "keys"
   | "routing"
   | "activity"
   | "playground";
@@ -51,6 +53,7 @@ const NAV_ITEMS: Array<{
     badge: "0",
     badgeTone: "neutral",
   },
+  { id: "keys", label: "App API Keys", icon: KeyRound },
   { id: "routing", label: "Routing & Failover", icon: GitBranch },
   {
     id: "activity",

@@ -9,6 +9,7 @@ interface PlaygroundViewProps {
 
 export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
   const [model, setModel] = useState("auto/fastest");
+  const [virtualKey, setVirtualKey] = useState("");
   const [prompt, setPrompt] = useState(
     "Hello from Kinetix Gate! Reply in one short sentence."
   );
@@ -20,9 +21,15 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
     setOutput(null);
     const endpoint = `${gatewayUrl.replace(/\/$/, "")}/chat/completions`;
     try {
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+      };
+      if (virtualKey.trim()) {
+        headers.Authorization = `Bearer ${virtualKey.trim()}`;
+      }
       const res = await fetch(endpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           model,
           messages: [{ role: "user", content: prompt }],
@@ -79,6 +86,23 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
                 claude-3.7-sonnet (OpenRouter)
               </option>
             </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="pg-vkey"
+              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+            >
+              App Virtual Key (Bearer kg_...)
+            </label>
+            <input
+              id="pg-vkey"
+              type="password"
+              placeholder="kg_... (generate in App API Keys)"
+              value={virtualKey}
+              onChange={(e) => setVirtualKey(e.target.value)}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#131928] dark:text-slate-100 dark:focus:border-sky-400"
+            />
           </div>
 
           <div>

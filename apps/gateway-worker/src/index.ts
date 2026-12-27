@@ -2,12 +2,14 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import {
   estimateCostUsd,
+  hashVirtualKey,
   PROVIDER_REGISTRY,
   type OpenAIChatRequest,
   type ProviderId,
 } from "@kinetix/shared";
 
 interface Env {
+  DB?: D1Database;
   TELEMETRY_QUEUE: Queue;
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
@@ -68,6 +70,45 @@ app.get("/v1/models", (c) => {
 });
 
 app.post("/v1/chat/completions", async (c) => {
+  let virtualKeyId: string | null = null;
+  if (c.env.DB) {
+    const authHeader = c.req.header("authorization") ?? "";
+    const bearer = authHeader.replace(/^Bearer\s+/i, "").trim();
+    if (!bearer.startsWith("kg_")) {
+      return c.json(
+        {
+          error: {
+            message:
+              "Missing or invalid Virtual API Key. Expected Authorization: Bearer kg_...",
+            type: "invalid_request_error",
+            code: "invalid_api_key",
+          },
+        },
+        401
+      );
+    }
+    const keyHash = await hashVirtualKey(bearer);
+    const vKey = await c.env.DB.prepare(
+      "SELECT id, rate_limit_rpm, is_active FROM virtual_keys WHERE key_hash = ? LIMIT 1"
+    )
+      .bind(keyHash)
+      .first<{ id: string; rate_limit_rpm: number; is_active: number }>();
+
+    if (!vKey || !vKey.is_active) {
+      return c.json(
+        {
+          error: {
+            message: "Invalid or revoked Virtual API Key",
+            type: "invalid_request_error",
+            code: "invalid_api_key",
+          },
+        },
+        401
+      );
+    }
+    virtualKeyId = vKey.id;
+  }
+
   const body = (await c.req.json()) as OpenAIChatRequest;
   const startedAt = Date.now();
   const candidates: ProviderId[] = ["cloudflare", "gemini", "openrouter", "grok"];
@@ -166,6 +207,7 @@ app.post("/v1/chat/completions", async (c) => {
           completionTokens: result.usage?.completion_tokens ?? 0,
           costUsd: estimateCostUsd(target.id, totalTokens),
           workerRegion: (c.req.raw.cf?.colo as string) ?? "edge",
+          virtualKeyId,
         })
       );
 

@@ -6,6 +6,13 @@ compatibility_date = "2025-01-01"
 queue = "kinetix-telemetry-queue"
 binding = "TELEMETRY_QUEUE"
 
+# Bind your D1 database as "DB" in Cloudflare Workers Dashboard -> Settings -> Bindings
+# (or uncomment below with your own database_id when deploying via CLI):
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "kinetix-gate-db"
+# database_id = "<YOUR_D1_DATABASE_ID>"
+
 # Set these in Cloudflare Workers Dashboard -> Settings -> Variables and Secrets:
 # - UPSTASH_REDIS_REST_URL
 # - UPSTASH_REDIS_REST_TOKEN

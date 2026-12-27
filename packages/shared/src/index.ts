@@ -44,3 +44,12 @@ export interface ActivityLogEntry {
   tokens: number;
   costUsd: number;
 }
+
+export interface VirtualKeyEntry {
+  id: string;
+  name: string;
+  keyPrefix: string;
+  rateLimitRpm: number;
+  isActive: boolean;
+  createdAt: string | number;
+}

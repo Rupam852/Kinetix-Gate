@@ -11,8 +11,14 @@ import {
   requestLogs,
   routingPolicies,
   users,
+  virtualKeys,
 } from "@kinetix/db";
-import { decryptApiKey, encryptApiKey, maskApiKey } from "@kinetix/shared";
+import {
+  decryptApiKey,
+  encryptApiKey,
+  hashVirtualKey,
+  maskApiKey,
+} from "@kinetix/shared";
 import { buildOtpAuthUri, generateBase32Secret, verifyTotp } from "./totp";
 
 const app = new Hono();
@@ -450,16 +456,28 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/overview", async (c) => {
   const db = getDb();
-  const [providerRows, keyRows, recentLogs, policyRows] = await Promise.all([
-    db.select().from(providers),
-    db.select().from(providerKeys),
-    db
-      .select()
-      .from(requestLogs)
-      .orderBy(desc(requestLogs.createdAt))
-      .limit(25),
-    db.select().from(routingPolicies).where(eq(routingPolicies.id, "default")),
-  ]);
+  const [providerRows, keyRows, recentLogs, policyRows, virtualKeyRows] =
+    await Promise.all([
+      db.select().from(providers),
+      db.select().from(providerKeys),
+      db
+        .select()
+        .from(requestLogs)
+        .orderBy(desc(requestLogs.createdAt))
+        .limit(25),
+      db.select().from(routingPolicies).where(eq(routingPolicies.id, "default")),
+      db
+        .select({
+          id: virtualKeys.id,
+          name: virtualKeys.name,
+          keyPrefix: virtualKeys.keyPrefix,
+          rateLimitRpm: virtualKeys.rateLimitRpm,
+          isActive: virtualKeys.isActive,
+          createdAt: virtualKeys.createdAt,
+        })
+        .from(virtualKeys)
+        .orderBy(desc(virtualKeys.createdAt)),
+    ]);
 
   return c.json({
     providers: providerRows,
@@ -475,7 +493,107 @@ app.get("/api/overview", async (c) => {
     })),
     logs: recentLogs,
     policy: policyRows[0] ?? null,
+    virtualKeys: virtualKeyRows,
   });
+});
+
+app.get("/api/virtual-keys", async (c) => {
+  const db = getDb();
+  const rows = await db
+    .select({
+      id: virtualKeys.id,
+      name: virtualKeys.name,
+      keyPrefix: virtualKeys.keyPrefix,
+      rateLimitRpm: virtualKeys.rateLimitRpm,
+      isActive: virtualKeys.isActive,
+      createdAt: virtualKeys.createdAt,
+    })
+    .from(virtualKeys)
+    .orderBy(desc(virtualKeys.createdAt));
+  return c.json({ virtualKeys: rows });
+});
+
+const createVirtualKeySchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  rateLimitRpm: z.number().int().min(1).max(100000).default(600),
+});
+
+app.post("/api/virtual-keys", async (c) => {
+  const parsed = createVirtualKeySchema.safeParse(await c.req.json());
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  const randomBytes = crypto.getRandomValues(new Uint8Array(24));
+  const randomHex = Array.from(randomBytes)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const rawKey = `kg_${randomHex}`;
+  const keyHash = await hashVirtualKey(rawKey);
+  const keyPrefix = `${rawKey.slice(0, 11)}••••${rawKey.slice(-4)}`;
+
+  const db = getDb();
+  const [created] = await db
+    .insert(virtualKeys)
+    .values({
+      name: parsed.data.name,
+      keyHash,
+      keyPrefix,
+      rateLimitRpm: parsed.data.rateLimitRpm,
+      isActive: true,
+    })
+    .returning({
+      id: virtualKeys.id,
+      name: virtualKeys.name,
+      keyPrefix: virtualKeys.keyPrefix,
+      rateLimitRpm: virtualKeys.rateLimitRpm,
+      isActive: virtualKeys.isActive,
+      createdAt: virtualKeys.createdAt,
+    });
+
+  return c.json({ virtualKey: created, rawKey }, 201);
+});
+
+const updateVirtualKeySchema = z.object({
+  isActive: z.boolean().optional(),
+  name: z.string().trim().min(1).max(80).optional(),
+  rateLimitRpm: z.number().int().min(1).max(100000).optional(),
+});
+
+app.patch("/api/virtual-keys/:id", async (c) => {
+  const parsed = updateVirtualKeySchema.safeParse(await c.req.json());
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  const db = getDb();
+  const updates: Partial<typeof virtualKeys.$inferInsert> = {};
+  if (parsed.data.isActive !== undefined) updates.isActive = parsed.data.isActive;
+  if (parsed.data.name !== undefined) updates.name = parsed.data.name;
+  if (parsed.data.rateLimitRpm !== undefined)
+    updates.rateLimitRpm = parsed.data.rateLimitRpm;
+
+  const [updated] = await db
+    .update(virtualKeys)
+    .set(updates)
+    .where(eq(virtualKeys.id, c.req.param("id")))
+    .returning({
+      id: virtualKeys.id,
+      name: virtualKeys.name,
+      keyPrefix: virtualKeys.keyPrefix,
+      rateLimitRpm: virtualKeys.rateLimitRpm,
+      isActive: virtualKeys.isActive,
+      createdAt: virtualKeys.createdAt,
+    });
+
+  if (!updated) return c.json({ error: "Not found" }, 404);
+  return c.json({ virtualKey: updated });
+});
+
+app.delete("/api/virtual-keys/:id", async (c) => {
+  const db = getDb();
+  await db.delete(virtualKeys).where(eq(virtualKeys.id, c.req.param("id")));
+  return c.json({ deleted: true });
 });
 
 const createKeySchema = z.object({
