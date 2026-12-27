@@ -54,6 +54,7 @@ interface RawLogRow {
   promptTokens?: number;
   completionTokens?: number;
   costUsd: number;
+  virtualKeyId?: string | null;
 }
 
 function mapLog(r: RawLogRow): ActivityLogEntry {
@@ -70,6 +71,7 @@ function mapLog(r: RawLogRow): ActivityLogEntry {
     latencyMs: r.latencyMs,
     tokens: (r.promptTokens ?? 0) + (r.completionTokens ?? 0),
     costUsd: Number(r.costUsd ?? 0),
+    virtualKeyId: r.virtualKeyId ?? null,
   };
 }
 
@@ -524,6 +526,7 @@ export default function DashboardPage() {
             <CommandCenterView
               providers={providerSummaries}
               logs={logs}
+              virtualKeys={virtualKeys}
               totalKeysCount={keys.length}
               strategyLabel={strategy}
               view={activeTab === "activity" ? "activity" : "overview"}

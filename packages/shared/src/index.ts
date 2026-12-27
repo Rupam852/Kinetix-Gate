@@ -43,6 +43,7 @@ export interface ActivityLogEntry {
   latencyMs: number;
   tokens: number;
   costUsd: number;
+  virtualKeyId?: string | null;
 }
 
 export interface VirtualKeyEntry {

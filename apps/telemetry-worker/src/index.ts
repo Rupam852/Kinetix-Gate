@@ -17,6 +17,7 @@ interface TelemetryMessage {
   completionTokens: number;
   costUsd: number;
   workerRegion: string;
+  virtualKeyId?: string | null;
 }
 
 export default {
@@ -38,6 +39,7 @@ export default {
         completionTokens: m.body.completionTokens,
         costUsd: m.body.costUsd,
         workerRegion: m.body.workerRegion,
+        virtualKeyId: m.body.virtualKeyId ?? null,
       }))
     );
   },
