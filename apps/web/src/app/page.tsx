@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { WorkflowVisualizer } from "@/components/WorkflowVisualizer";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 
@@ -256,55 +257,9 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* How It Works */}
+        {/* Animated Workflow Visualizer */}
         <section id="how-it-works" className="py-10">
-          <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 sm:p-8">
-            <div className="flex items-center gap-2.5">
-              <Zap className="h-5 w-5 text-sky-600 dark:text-sky-400" />
-              <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-900 dark:text-slate-50">
-                Get Started in 3 Simple Steps
-              </h2>
-            </div>
-
-            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
-                <div className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
-                  01
-                </div>
-                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Sign In &amp; Add Provider Keys
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Connect your GitHub or Google account and store multiple API
-                  keys per provider safely.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
-                <div className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
-                  02
-                </div>
-                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Set Routing &amp; Failover Policy
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Choose speed, least-loaded, or weighted balancing with instant
-                  429 and 5xx failover protection.
-                </p>
-              </div>
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
-                <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                  03
-                </div>
-                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Use One Unified Endpoint
-                </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-                  Point your OpenAI-compatible SDK to Kinetix Gate and monitor
-                  live latency and spend in real time.
-                </p>
-              </div>
-            </div>
-          </div>
+          <WorkflowVisualizer />
         </section>
 
         {/* FAQ Accordion */}
