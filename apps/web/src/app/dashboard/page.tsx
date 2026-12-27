@@ -93,6 +93,8 @@ export default function DashboardPage() {
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
   const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-2.5-pro");
   const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
+  const [customProviderName, setCustomProviderName] = useState("");
+  const [customBaseUrl, setCustomBaseUrl] = useState("");
   const [savingKey, setSavingKey] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [show2FAModal, setShow2FAModal] = useState(false);
@@ -274,6 +276,12 @@ export default function DashboardPage() {
             newKeyModelChoice === "__custom__"
               ? newKeyCustomModel.trim() || undefined
               : newKeyModelChoice,
+          ...(newKeyProvider === "custom"
+            ? {
+                customProviderName: customProviderName.trim() || undefined,
+                customBaseUrl: customBaseUrl.trim() || undefined,
+              }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -289,6 +297,8 @@ export default function DashboardPage() {
       setNewKeyLabel("");
       setNewKeySecret("");
       setNewKeyCustomModel("");
+      setCustomProviderName("");
+      setCustomBaseUrl("");
       setShowAddModal(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Network error");
@@ -600,6 +610,7 @@ export default function DashboardPage() {
                     cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                     grok: "grok-3-fast",
                     openrouter: "anthropic/claude-3.7-sonnet",
+                    nvidia: "meta/llama-3.1-70b-instruct",
                     custom: "__custom__",
                   };
                   setNewKeyModelChoice(defaults[val]);
@@ -609,9 +620,28 @@ export default function DashboardPage() {
                   { value: "cloudflare", label: "Cloudflare Workers AI" },
                   { value: "grok", label: "Grok (xAI)" },
                   { value: "openrouter", label: "OpenRouter" },
-                  { value: "custom", label: "Custom OpenAI-Compatible" },
+                  { value: "nvidia", label: "NVIDIA NIM" },
+                  { value: "custom", label: "Custom Provider (OpenAI-Compatible)" },
                 ]}
               />
+              {newKeyProvider === "custom" && (
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    placeholder="Provider Name (e.g. Together AI)"
+                    value={customProviderName}
+                    onChange={(e) => setCustomProviderName(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                  />
+                  <input
+                    type="url"
+                    placeholder="Base URL (https://.../v1)"
+                    value={customBaseUrl}
+                    onChange={(e) => setCustomBaseUrl(e.target.value)}
+                    className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                  />
+                </div>
+              )}
             </div>
             <div>
               <label
@@ -663,10 +693,25 @@ export default function DashboardPage() {
                                 label: "deepseek/deepseek-r1",
                               },
                             ]
-                          : [
-                              { value: "gpt-4o-mini", label: "gpt-4o-mini" },
-                              { value: "gpt-4o", label: "gpt-4o" },
-                            ]),
+                          : newKeyProvider === "nvidia"
+                            ? [
+                                {
+                                  value: "meta/llama-3.1-70b-instruct",
+                                  label: "meta/llama-3.1-70b-instruct",
+                                },
+                                {
+                                  value: "meta/llama-3.3-70b-instruct",
+                                  label: "meta/llama-3.3-70b-instruct",
+                                },
+                                {
+                                  value: "deepseek-ai/deepseek-r1",
+                                  label: "deepseek-ai/deepseek-r1",
+                                },
+                              ]
+                            : [
+                                { value: "gpt-4o-mini", label: "gpt-4o-mini" },
+                                { value: "gpt-4o", label: "gpt-4o" },
+                              ]),
                   {
                     value: "__custom__",
                     label: "Custom Model (Type your own)",

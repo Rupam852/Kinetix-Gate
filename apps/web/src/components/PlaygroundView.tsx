@@ -105,6 +105,11 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
                   hint: "OpenRouter",
                 },
                 {
+                  value: "meta/llama-3.1-70b-instruct",
+                  label: "llama-3.1-70b-instruct",
+                  hint: "NVIDIA NIM",
+                },
+                {
                   value: "__custom__",
                   label: "Custom Model (Type your own)",
                 },

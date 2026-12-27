@@ -1,7 +1,7 @@
 export * from "./crypto";
 export * from "./providers";
 
-export type ProviderId = 'cloudflare' | 'gemini' | 'grok' | 'openrouter' | 'custom';
+export type ProviderId = 'cloudflare' | 'gemini' | 'grok' | 'openrouter' | 'nvidia' | 'custom';
 
 export type RoutingStrategy = 'speed-availability' | 'least-loaded' | 'weighted-round-robin' | 'round-robin';
 

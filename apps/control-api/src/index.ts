@@ -597,7 +597,14 @@ app.delete("/api/virtual-keys/:id", async (c) => {
 });
 
 const createKeySchema = z.object({
-  providerId: z.enum(["cloudflare", "gemini", "grok", "openrouter", "custom"]),
+  providerId: z.enum([
+    "cloudflare",
+    "gemini",
+    "grok",
+    "openrouter",
+    "nvidia",
+    "custom",
+  ]),
   label: z.string().min(2).max(80),
   rawKey: z.string().min(8),
   environment: z
@@ -606,6 +613,8 @@ const createKeySchema = z.object({
   rpmLimit: z.number().int().positive().default(2000),
   weightPct: z.number().int().min(1).max(100).default(25),
   defaultModel: z.string().trim().min(1).max(120).optional(),
+  customProviderName: z.string().trim().min(1).max(80).optional(),
+  customBaseUrl: z.string().trim().url().optional(),
 });
 
 app.post("/api/keys", async (c) => {
@@ -623,14 +632,38 @@ app.post("/api/keys", async (c) => {
     rpmLimit,
     weightPct,
     defaultModel,
+    customProviderName,
+    customBaseUrl,
   } = parsed.data;
   const encryptedKey = await encryptApiKey(rawKey, MASTER_SECRET);
   const maskedKey = maskApiKey(rawKey);
 
-  if (defaultModel) {
+  if (providerId === "nvidia") {
+    const existing = await db
+      .select({ id: providers.id })
+      .from(providers)
+      .where(eq(providers.id, "nvidia"));
+    if (existing.length === 0) {
+      await db.insert(providers).values({
+        id: "nvidia",
+        name: "NVIDIA NIM",
+        baseUrl: "https://integrate.api.nvidia.com/v1",
+        defaultModel: defaultModel || "meta/llama-3.1-70b-instruct",
+        enabled: true,
+      });
+    }
+  }
+
+  const providerUpdates: Partial<typeof providers.$inferInsert> = {};
+  if (defaultModel) providerUpdates.defaultModel = defaultModel;
+  if (providerId === "custom") {
+    if (customProviderName) providerUpdates.name = customProviderName;
+    if (customBaseUrl) providerUpdates.baseUrl = customBaseUrl;
+  }
+  if (Object.keys(providerUpdates).length > 0) {
     await db
       .update(providers)
-      .set({ defaultModel })
+      .set(providerUpdates)
       .where(eq(providers.id, providerId));
   }
 

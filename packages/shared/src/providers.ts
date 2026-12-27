@@ -47,6 +47,14 @@ export const PROVIDER_REGISTRY: Record<ProviderId, ProviderEndpointConfig> = {
     defaultModel: "anthropic/claude-3.7-sonnet",
     costPer1MTokensUsd: 3.0,
   },
+  nvidia: {
+    id: "nvidia",
+    name: "NVIDIA NIM",
+    chatCompletionsUrl: () =>
+      "https://integrate.api.nvidia.com/v1/chat/completions",
+    defaultModel: "meta/llama-3.1-70b-instruct",
+    costPer1MTokensUsd: 0.8,
+  },
   custom: {
     id: "custom",
     name: "Custom OpenAI-Compatible",
