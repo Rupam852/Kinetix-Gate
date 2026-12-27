@@ -5,7 +5,7 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
-  CheckCircle2,
+  Gauge,
   GitBranch,
   KeyRound,
   Layers,
@@ -19,37 +19,41 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 
-const STRATEGIES = [
+const SAAS_CARDS = [
   {
-    id: "speed",
-    name: "Speed & Availability",
-    desc: "Routes to lowest real-time latency",
-    badge: "84 ms",
+    icon: Layers,
+    title: "Unified Provider Aggregation",
+    desc: "Connect Cloudflare Workers AI, Google Gemini, Grok (xAI), OpenRouter, and custom models behind one OpenAI-compatible endpoint.",
   },
   {
-    id: "least",
-    name: "Least-Loaded Pool",
-    desc: "Balances by highest RPM headroom",
-    badge: "98% free",
+    icon: KeyRound,
+    title: "Multi-Key Pool per Provider",
+    desc: "Attach multiple encrypted API keys per provider to multiply rate-limit headroom, isolate environments, and track per-key health.",
   },
   {
-    id: "weighted",
-    name: "Weighted Round-Robin",
-    desc: "Custom traffic split across keys",
-    badge: "40 / 40 / 20",
+    icon: GitBranch,
+    title: "Dynamic Load Balancing",
+    desc: "Distribute traffic intelligently across keys and providers using speed-based, least-loaded, weighted, or round-robin strategies.",
   },
-] as const;
-
-const WORKFLOW_STATES = [
-  { label: "Request", state: "completed", detail: "POST /v1/chat/completions" },
-  { label: "Primary Key", state: "error", detail: "HTTP 429 Rate Limit" },
-  { label: "Failover Hop", state: "in-progress", detail: "Rotated in 4 ms" },
-  { label: "Completed", state: "completed", detail: "200 OK • 1,842 tok" },
-] as const;
+  {
+    icon: ShieldCheck,
+    title: "Automatic Failover & Retries",
+    desc: "Instantly detect HTTP 429 rate limits, 5xx errors, or timeouts and reroute requests to the next healthy key or fallback provider.",
+  },
+  {
+    icon: Gauge,
+    title: "Speed & Availability Routing",
+    desc: "Real-time latency and uptime scoring automatically routes each request to the fastest healthy model endpoint.",
+  },
+  {
+    icon: Activity,
+    title: "Live Activity & Cost Insights",
+    desc: "Monitor real-time request logs with provider routes, masked keys, latency, token usage, failover hops, and cost estimates.",
+  },
+];
 
 export default function LandingPage() {
   const [hasSession, setHasSession] = useState(false);
-  const [selectedStrategy, setSelectedStrategy] = useState<string>("speed");
   const [showSignInModal, setShowSignInModal] = useState(false);
 
   useEffect(() => {
@@ -86,16 +90,16 @@ export default function LandingPage() {
 
           <nav className="flex items-center gap-2 sm:gap-3">
             <a
-              href="#bento"
+              href="#features"
               className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
-              Capabilities
+              Features
             </a>
             <a
-              href="#workflow"
+              href="#how-it-works"
               className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
-              Failover Flow
+              How It Works
             </a>
 
             <ThemeToggle />
@@ -122,7 +126,7 @@ export default function LandingPage() {
         </header>
 
         {/* Hero */}
-        <section className="mx-auto max-w-4xl pt-14 pb-10 text-center sm:pt-20">
+        <section className="mx-auto max-w-4xl pt-16 pb-12 text-center sm:pt-24">
           <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-slate-50 sm:text-6xl">
             One AI Gateway.{" "}
             <span className="bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-400 dark:to-violet-400">
@@ -132,8 +136,8 @@ export default function LandingPage() {
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
             Unify multiple LLM providers behind a single OpenAI-compatible
-            endpoint. Pool keys, eliminate 429 rate limits, and stream real-time
-            performance telemetry.
+            endpoint. Eliminate 429 rate-limit bottlenecks, accelerate response
+            times, and keep your AI apps online 24/7.
           </p>
 
           <div
@@ -165,235 +169,87 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Product-Led Bento Grid with Embedded Mini-UI Previews */}
-        <section id="bento" className="py-10">
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-            {/* Bento 1 (Wide): Unified OpenAI-Compatible Endpoint + Live Model Pills */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-7">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
-                  <Layers className="h-3.5 w-3.5" />
-                  UNIFIED AGGREGATION
-                </span>
-                <span className="rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-mono text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
-                  OPENAI COMPATIBLE
-                </span>
-              </div>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50">
-                One Endpoint for Every Model
-              </h2>
-              <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
-                Route requests seamlessly across providers with zero SDK
-                rewrites.
-              </p>
+        {/* Clean SaaS Feature Cards */}
+        <section id="features" className="py-12">
+          <div className="mb-10 text-center">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
+              Everything You Need to Scale AI Inference
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              Built for developers and teams who want predictable latency and
+              effortless multi-key management.
+            </p>
+          </div>
 
-              {/* Mini-UI Preview: Endpoint & Provider Pills */}
-              <div className="mt-4 rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 dark:border-slate-800 dark:bg-[#131928]/80">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200/70 pb-2.5 dark:border-slate-800">
-                  <span className="font-mono text-[11px] font-medium text-slate-800 dark:text-slate-200">
-                    POST /v1/chat/completions
-                  </span>
-                  <span className="rounded bg-sky-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:text-sky-300">
-                    &lt; 5ms overhead
-                  </span>
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2 font-mono text-[11px]">
-                  {[
-                    { name: "gemini-2.5-pro", lat: "94ms" },
-                    { name: "llama-3.3-70b", lat: "81ms" },
-                    { name: "grok-3-fast", lat: "156ms" },
-                    { name: "claude-3.7-sonnet", lat: "178ms" },
-                  ].map((m) => (
-                    <span
-                      key={m.name}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-slate-700 dark:border-slate-700/70 dark:bg-[#0D111C] dark:text-slate-300"
-                    >
-                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                      <span>{m.name}</span>
-                      <span className="text-sky-600 dark:text-sky-400">
-                        {m.lat}
-                      </span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Bento 2: Multi-Key Pool Mini-UI */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-400">
-                  <KeyRound className="h-3.5 w-3.5" />
-                  MULTI-KEY POOL
-                </span>
-                <span className="font-mono text-[10px] text-slate-500">
-                  AES-256 VAULT
-                </span>
-              </div>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50">
-                Multiply Rate-Limit Headroom
-              </h2>
-
-              {/* Mini-UI Preview: Key Health List */}
-              <div className="mt-4 space-y-2">
-                {[
-                  {
-                    label: "prod-primary-01",
-                    pct: 42,
-                    status: "HEALTHY",
-                    tone: "emerald",
-                  },
-                  {
-                    label: "prod-burst-02",
-                    pct: 18,
-                    status: "HEALTHY",
-                    tone: "emerald",
-                  },
-                  {
-                    label: "fallback-pool-03",
-                    pct: 99,
-                    status: "COOLDOWN",
-                    tone: "amber",
-                  },
-                ].map((k) => (
-                  <div
-                    key={k.label}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-2 dark:border-slate-800 dark:bg-[#131928]/80"
-                  >
-                    <div className="flex items-center justify-between font-mono text-[11px]">
-                      <span className="font-medium text-slate-800 dark:text-slate-200">
-                        {k.label}
-                      </span>
-                      <span
-                        className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${
-                          k.tone === "emerald"
-                            ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
-                            : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
-                        }`}
-                      >
-                        {k.status}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
-                      <div
-                        className={`h-full rounded-full ${
-                          k.tone === "emerald" ? "bg-sky-500" : "bg-amber-500"
-                        }`}
-                        style={{ width: `${k.pct}%` }}
-                      />
-                    </div>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {SAAS_CARDS.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.title}
+                  className="group rounded-2xl border border-slate-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md transition-all hover:-translate-y-0.5 hover:border-sky-500/40 hover:shadow-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 dark:hover:border-sky-400/40"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-sky-500/25 bg-sky-500/10 dark:border-sky-400/30 dark:bg-sky-400/10">
+                    <Icon className="h-5 w-5 text-sky-600 dark:text-sky-400" />
                   </div>
-                ))}
-              </div>
+                  <h3 className="mt-4 font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50">
+                    {card.title}
+                  </h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-400">
+                    {card.desc}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* How It Works */}
+        <section id="how-it-works" className="py-10">
+          <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 shadow-sm backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 sm:p-8">
+            <div className="flex items-center gap-2.5">
+              <Zap className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-900 dark:text-slate-50">
+                Get Started in 3 Simple Steps
+              </h2>
             </div>
 
-            {/* Bento 3: Interactive Routing Strategy Switcher */}
-            <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-5">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
-                  <GitBranch className="h-3.5 w-3.5" />
-                  DYNAMIC BALANCING
-                </span>
-                <span className="font-mono text-[10px] text-slate-500">
-                  INTERACTIVE
-                </span>
+            <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
+                <div className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
+                  01
+                </div>
+                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Sign In &amp; Add Provider Keys
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Connect your GitHub or Google account and store multiple API
+                  keys per provider safely.
+                </p>
               </div>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50">
-                Choose How Traffic Routes
-              </h2>
-
-              <div className="mt-4 space-y-2">
-                {STRATEGIES.map((s) => {
-                  const active = selectedStrategy === s.id;
-                  return (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() => setSelectedStrategy(s.id)}
-                      className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-left transition-colors ${
-                        active
-                          ? "border-sky-500/50 bg-sky-50/90 dark:border-sky-400/50 dark:bg-sky-400/12"
-                          : "border-slate-200/80 bg-slate-50/80 hover:border-slate-300 dark:border-slate-800 dark:bg-[#131928]/70 dark:hover:border-slate-700"
-                      }`}
-                    >
-                      <div>
-                        <div className="text-xs font-semibold text-slate-900 dark:text-slate-100">
-                          {s.name}
-                        </div>
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {s.desc}
-                        </div>
-                      </div>
-                      <span className="font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
-                        {s.badge}
-                      </span>
-                    </button>
-                  );
-                })}
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
+                <div className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
+                  02
+                </div>
+                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Set Routing &amp; Failover Policy
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Choose speed, least-loaded, or weighted balancing with instant
+                  429 and 5xx failover protection.
+                </p>
               </div>
-            </div>
-
-            {/* Bento 4 (Wide): Workflow Clarity & Live Telemetry Receipt */}
-            <div
-              id="workflow"
-              className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85 lg:col-span-7"
-            >
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
-                  <ShieldCheck className="h-3.5 w-3.5" />
-                  AUTOMATIC FAILOVER &amp; TELEMETRY
-                </span>
-                <span className="inline-flex items-center gap-1 font-mono text-[10px] text-slate-500">
-                  <Activity className="h-3 w-3 text-sky-500" />
-                  LIVE RECEIPT
-                </span>
-              </div>
-              <h2 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50">
-                Zero Dropped Requests on 429 or 5xx
-              </h2>
-
-              {/* Mini-UI Preview: Real Workflow States */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                {WORKFLOW_STATES.map((step) => (
-                  <div
-                    key={step.label}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-3 dark:border-slate-800 dark:bg-[#131928]/80"
-                  >
-                    <div className="flex items-center gap-1.5">
-                      {step.state === "completed" && (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-                      )}
-                      {step.state === "error" && (
-                        <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-                      )}
-                      {step.state === "in-progress" && (
-                        <Zap className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
-                      )}
-                      <span className="font-mono text-[10px] font-bold uppercase text-slate-700 dark:text-slate-200">
-                        {step.label}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 font-mono text-[10px] text-slate-500 dark:text-slate-400">
-                      {step.detail}
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Compact Telemetry Receipt Strip */}
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200/80 bg-slate-50/90 px-4 py-2.5 font-mono text-[11px] dark:border-slate-800 dark:bg-[#131928]/80">
-                <span className="text-slate-600 dark:text-slate-400">
-                  Key: <strong className="text-slate-900 dark:text-slate-200">gm_••••9a4f</strong>
-                </span>
-                <span className="text-amber-700 dark:text-amber-400">
-                  Hops: 1 (429 → 200)
-                </span>
-                <span className="text-sky-700 dark:text-sky-400">
-                  Latency: 94 ms
-                </span>
-                <span className="font-semibold text-emerald-700 dark:text-emerald-400">
-                  Cost: $0.0024
-                </span>
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-5 dark:border-slate-800 dark:bg-[#131928]/75">
+                <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                  03
+                </div>
+                <div className="mt-1.5 text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Use One Unified Endpoint
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                  Point your OpenAI-compatible SDK to Kinetix Gate and monitor
+                  live latency and spend in real time.
+                </p>
               </div>
             </div>
           </div>
