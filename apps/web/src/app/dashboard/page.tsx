@@ -12,7 +12,6 @@ import type {
 } from "@kinetix/shared";
 import QRCode from "qrcode";
 import { Check, Copy, Plus, X } from "lucide-react";
-import { AmbientBackground } from "@/components/AmbientBackground";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { CustomSelect } from "@/components/CustomSelect";
 import { PlaygroundView } from "@/components/PlaygroundView";
@@ -493,9 +492,8 @@ export default function DashboardPage() {
 
   if (authChecking) {
     return (
-      <div className="relative min-h-screen w-full bg-[#f4f6fa] dark:bg-[#030712]">
-        <AmbientBackground />
-        <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
+      <div className="min-h-screen w-full bg-[#f4f6fa] dark:bg-[#030712]">
+        <div className="flex min-h-screen flex-col lg:flex-row">
           <div className="hidden w-64 shrink-0 border-r border-slate-200 bg-white/80 p-5 dark:border-slate-800/80 dark:bg-[#0f172a]/80 lg:block">
             <div className="h-8 w-36 animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800" />
             <div className="mt-8 space-y-2.5">
@@ -560,10 +558,8 @@ export default function DashboardPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full">
-      <AmbientBackground />
-
-      <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
+    <div className="min-h-screen w-full bg-[#f4f6fa] dark:bg-[#030712]">
+      <div className="flex min-h-screen flex-col lg:flex-row">
         <Sidebar
           activeTab={activeTab}
           onSelectTab={selectTab}
