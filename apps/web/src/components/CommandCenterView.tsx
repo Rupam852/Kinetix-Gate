@@ -71,11 +71,11 @@ export function CommandCenterView({
               className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs backdrop-blur-md transition-colors hover:border-indigo-500/35 dark:border-slate-800/80 dark:bg-[#0f172a]/90 dark:hover:border-slate-700"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] font-bold tracking-[0.08em] text-slate-500">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
                   {kpi.label}
                 </span>
                 <span
-                  className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold ${kpi.stateTone}`}
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${kpi.stateTone}`}
                 >
                   {kpi.stateLabel}
                 </span>
@@ -106,7 +106,7 @@ export function CommandCenterView({
                 Live Activity Stream
               </h2>
             </div>
-            <span className="font-mono text-[11px] text-slate-500">
+            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
               Masked Keys • Real-Time Telemetry
             </span>
           </div>
@@ -118,14 +118,14 @@ export function CommandCenterView({
             className="activity-table-wrapper mt-4 max-h-[380px] overflow-auto"
           >
             {logs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center font-mono text-xs text-slate-500 dark:border-slate-800 dark:bg-[#141e36]/40">
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#141e36]/40">
                 No live requests recorded yet. Send a request via API Playground
                 or /v1/chat/completions to see live logs here.
               </div>
             ) : (
               <table className="activity-table w-full border-separate border-spacing-y-1.5 text-left">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-[#0f172a]">
-                  <tr className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                  <tr className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <th className="px-3 py-2">Time</th>
                     <th className="px-3 py-2">Model</th>
                     <th className="px-3 py-2">Provider</th>

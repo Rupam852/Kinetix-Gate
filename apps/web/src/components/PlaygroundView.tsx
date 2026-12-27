@@ -64,7 +64,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
           <div>
             <label
               htmlFor="pg-model"
-              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Target Model / Alias
             </label>
@@ -91,7 +91,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
           <div>
             <label
               htmlFor="pg-vkey"
-              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               App Virtual Key (Bearer kg_...)
             </label>
@@ -108,7 +108,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
           <div>
             <label
               htmlFor="pg-prompt"
-              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               User Message
             </label>

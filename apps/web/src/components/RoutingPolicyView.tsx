@@ -95,9 +95,9 @@ export function RoutingPolicyView({
           </h2>
         </div>
 
-        <div className="space-y-3 font-mono text-xs">
+        <div className="space-y-3 text-xs">
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 dark:border-slate-800 dark:bg-[#131928]/80">
-            <div className="text-[10px] font-bold tracking-wider text-amber-700 dark:text-amber-400">
+            <div className="text-[11px] font-semibold text-amber-700 dark:text-amber-400">
               HTTP 429 RATE LIMIT
             </div>
             <div className="mt-1 text-slate-700 dark:text-slate-200">
@@ -106,7 +106,7 @@ export function RoutingPolicyView({
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 dark:border-slate-800 dark:bg-[#131928]/80">
-            <div className="text-[10px] font-bold tracking-wider text-rose-700 dark:text-rose-400">
+            <div className="text-[11px] font-semibold text-rose-700 dark:text-rose-400">
               HTTP 5XX / PROVIDER OUTAGE
             </div>
             <div className="mt-1 text-slate-700 dark:text-slate-200">
@@ -115,7 +115,7 @@ export function RoutingPolicyView({
           </div>
 
           <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 dark:border-slate-800 dark:bg-[#131928]/80">
-            <div className="text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
+            <div className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-400">
               TTFB TIMEOUT THRESHOLD
             </div>
             <div className="mt-1 text-slate-700 dark:text-slate-200">

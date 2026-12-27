@@ -97,8 +97,8 @@ const client = new OpenAI({
               virtual key for each app, bot, or IDE with isolated rate limits.
             </p>
           </div>
-          <span className="rounded-full bg-sky-500/12 px-2.5 py-1 font-mono text-[10px] font-bold text-sky-700 dark:text-sky-300">
-            SHA-256 HASHED
+          <span className="rounded-full bg-indigo-500/12 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+            SHA-256 Hashed
           </span>
         </div>
 
@@ -109,7 +109,7 @@ const client = new OpenAI({
           <div className="sm:col-span-6">
             <label
               htmlFor="vk-name"
-              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Application Name
             </label>
@@ -126,7 +126,7 @@ const client = new OpenAI({
           <div className="sm:col-span-3">
             <label
               htmlFor="vk-rpm"
-              className="block font-mono text-[11px] font-semibold text-slate-600 dark:text-slate-400"
+              className="block text-xs font-medium text-slate-600 dark:text-slate-400"
             >
               Rate Limit (RPM)
             </label>
@@ -165,9 +165,9 @@ const client = new OpenAI({
         <section className="rounded-2xl border border-emerald-500/40 bg-emerald-50/90 p-5 shadow-xs dark:border-emerald-500/35 dark:bg-emerald-950/25">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <div className="flex items-center gap-2 font-mono text-xs font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="flex items-center gap-2 text-xs font-bold text-emerald-800 dark:text-emerald-300">
                 <ShieldAlert className="h-4 w-4" />
-                <span>SAVE THIS KEY NOW — IT WILL NOT BE SHOWN AGAIN</span>
+                <span>Save this key now — it will not be shown again</span>
               </div>
               <p className="mt-1 text-xs text-emerald-900/80 dark:text-emerald-200/80">
                 Copy this key into your application environment variables. Only
@@ -268,7 +268,7 @@ const client = new OpenAI({
                       {vk.name}
                     </span>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-mono text-[9px] font-bold ${
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                         vk.isActive
                           ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                           : "bg-amber-500/15 text-amber-700 dark:text-amber-400"
@@ -288,7 +288,7 @@ const client = new OpenAI({
                   <button
                     type="button"
                     onClick={() => onToggleKey(vk.id, !vk.isActive)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 font-mono text-[11px] font-medium text-slate-700 transition-colors hover:border-sky-500/40 dark:border-slate-700 dark:bg-[#0D111C] dark:text-slate-300"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:border-indigo-500/40 dark:border-slate-700 dark:bg-[#0D111C] dark:text-slate-300"
                   >
                     {vk.isActive ? (
                       <>

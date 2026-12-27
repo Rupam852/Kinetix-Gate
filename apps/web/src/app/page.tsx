@@ -255,7 +255,7 @@ export default function LandingPage() {
             </div>
           )}
 
-          <p className="mx-auto mt-3.5 max-w-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          <p className="mx-auto mt-3.5 max-w-lg text-xs text-slate-500 dark:text-slate-400">
             Note: This live instance is for private owner use only — public
             logins are disabled. Developers can clone or fork the open-source
             repo to self-host their own gateway.
@@ -263,7 +263,7 @@ export default function LandingPage() {
 
           {/* Supported Providers Strip */}
           <div className="mt-12">
-            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+            <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               Works seamlessly with leading AI providers
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">

@@ -437,9 +437,9 @@ export default function DashboardPage() {
 
   if (authChecking) {
     return (
-      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#07090E] text-slate-300">
+      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#030712] text-slate-300">
         <AmbientBackground />
-        <div className="relative z-10 font-mono text-xs text-sky-400">
+        <div className="relative z-10 text-xs font-medium text-indigo-400">
           Verifying session...
         </div>
       </div>
@@ -592,7 +592,7 @@ export default function DashboardPage() {
             <div>
               <label
                 htmlFor="key-provider"
-                className="block font-mono text-[11px] text-slate-600 dark:text-slate-400"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
               >
                 Provider
               </label>
@@ -614,7 +614,7 @@ export default function DashboardPage() {
             <div>
               <label
                 htmlFor="key-label"
-                className="block font-mono text-[11px] text-slate-600 dark:text-slate-400"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
               >
                 Key Label
               </label>

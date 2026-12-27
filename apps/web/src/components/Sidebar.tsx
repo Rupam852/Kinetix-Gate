@@ -99,7 +99,7 @@ export function Sidebar({
         <button
           type="button"
           onClick={onOpen2FA}
-          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[10px] font-semibold ${
+          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
             user?.totpEnabled
               ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
               : "border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-300"
@@ -132,7 +132,7 @@ export function Sidebar({
               <div className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-slate-900 dark:text-slate-50">
                 Kinetix Gate
               </div>
-              <div className="font-mono text-[10px] font-semibold tracking-wider text-indigo-600 dark:text-indigo-400">
+              <div className="text-[11px] font-semibold tracking-wide text-indigo-600 dark:text-indigo-400">
                 CONSOLE
               </div>
             </div>
@@ -184,7 +184,7 @@ export function Sidebar({
                 </span>
                 {badgeText && (
                   <span
-                    className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
+                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                       isActive
                         ? "bg-white/20 text-white"
                         : item.badgeTone === "live"
@@ -203,10 +203,10 @@ export function Sidebar({
         {/* Bottom Account Card */}
         <div className="mt-auto border-t border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800/80 dark:bg-[#0a1128]/70">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
               Account
             </span>
-            <span className="rounded-full bg-indigo-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase text-indigo-700 dark:text-indigo-300">
+            <span className="rounded-full bg-indigo-500/12 px-2 py-0.5 text-[10px] font-semibold uppercase text-indigo-700 dark:text-indigo-300">
               {user?.provider ?? "oauth"}
             </span>
           </div>
@@ -219,7 +219,7 @@ export function Sidebar({
               <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
                 {user?.name ?? "Owner"}
               </div>
-              <div className="truncate font-mono text-[10px] text-slate-500">
+              <div className="truncate text-[11px] text-slate-500">
                 {user?.email ?? "Authenticated"}
               </div>
             </div>
@@ -229,7 +229,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onOpen2FA}
-              className={`inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 font-mono text-[10px] font-semibold transition-colors ${
+              className={`inline-flex items-center justify-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-semibold transition-colors ${
                 user?.totpEnabled
                   ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:border-emerald-400/35 dark:text-emerald-300"
                   : "border-slate-300/80 bg-white text-slate-700 hover:border-indigo-500/50 dark:border-slate-700 dark:bg-[#141e36] dark:text-slate-300"
@@ -242,7 +242,7 @@ export function Sidebar({
             <button
               type="button"
               onClick={onSignOut}
-              className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-300/80 bg-white px-2.5 py-1.5 font-mono text-[10px] font-semibold text-slate-700 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-700 dark:bg-[#141e36] dark:text-slate-300 dark:hover:text-rose-400"
+              className="inline-flex items-center justify-center gap-1 rounded-xl border border-slate-300/80 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-700 dark:bg-[#141e36] dark:text-slate-300 dark:hover:text-rose-400"
             >
               <LogOut className="h-3 w-3" />
               <span>Sign Out</span>

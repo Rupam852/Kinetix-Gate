@@ -89,7 +89,7 @@ export function ProviderPoolsView({
                       <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                         {k.label}
                       </span>
-                      <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-slate-800/90 dark:text-slate-300">
+                      <span className="rounded bg-slate-200/80 px-1.5 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-800/90 dark:text-slate-300">
                         {k.environment}
                       </span>
                     </div>
@@ -101,7 +101,7 @@ export function ProviderPoolsView({
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="w-40">
-                    <div className="flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-400">
+                    <div className="flex justify-between text-[11px] font-medium text-slate-600 dark:text-slate-400">
                       <span>
                         {(k.rpmUsed ?? 0).toLocaleString()} /{" "}
                         {k.rpmLimit.toLocaleString()} RPM
@@ -119,7 +119,7 @@ export function ProviderPoolsView({
                   </div>
 
                   <span
-                    className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider ${
+                    className={`rounded-full px-2.5 py-1 text-[10px] font-semibold ${
                       isCooldown
                         ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
                         : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
