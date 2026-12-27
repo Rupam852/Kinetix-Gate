@@ -225,6 +225,7 @@ app.post("/v1/chat/completions", async (c) => {
     .map((u) => u.trim().replace(/\/$/, ""))
     .filter(Boolean);
 
+  let lastFallbackError = "";
   if (renderUrls.length > 0) {
     // Pick a random starting node for load distribution, then failover through the rest
     const offset = Math.floor(Math.random() * renderUrls.length);
@@ -250,14 +251,20 @@ app.post("/v1/chat/completions", async (c) => {
             headers: { "Content-Type": "application/json" },
           });
         }
-      } catch {
-        // Try next Render backend URL
+        lastFallbackError = `HTTP ${fallbackRes.status}`;
+      } catch (err) {
+        lastFallbackError = err instanceof Error ? err.message : String(err);
       }
     }
   }
 
   return c.json(
-    { error: "No healthy upstream provider keys available", hops },
+    {
+      error: "No healthy upstream provider keys available",
+      hops,
+      renderNodes: renderUrls.length,
+      lastFallbackError: lastFallbackError || undefined,
+    },
     503
   );
 });
