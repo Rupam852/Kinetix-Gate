@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 
@@ -89,39 +90,41 @@ export default function LandingPage() {
 
       <div className="relative z-10 mx-auto max-w-6xl px-5 py-4 sm:px-8">
         {/* Sticky Floating Pill Navbar */}
-        <header className="sticky top-4 z-50 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-full border border-slate-700/60 bg-[#0B0F1A]/80 px-5 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
+        <header className="sticky top-4 z-50 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-full border border-slate-200/90 bg-white/80 px-5 py-2.5 shadow-[0_10px_32px_rgba(15,23,42,0.08)] backdrop-blur-xl dark:border-slate-700/60 dark:bg-[#0B0F1A]/80 dark:shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
           <div className="flex items-center gap-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/10 shadow-[0_0_20px_rgba(56,189,248,0.18)]">
-              <KeyRound className="h-4 w-4 text-sky-400" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-500/40 bg-sky-500/10 dark:border-sky-400/40 dark:bg-sky-400/10">
+              <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-50 sm:text-base">
+              <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-base">
                 Kinetix Gate
               </span>
-              <span className="hidden rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300 sm:inline-block">
+              <span className="hidden rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-700 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-300 sm:inline-block">
                 AI GATEWAY
               </span>
             </div>
           </div>
 
-          <nav className="flex items-center gap-2 sm:gap-4">
+          <nav className="flex items-center gap-2 sm:gap-3">
             <a
               href="#features"
-              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-slate-50 sm:inline-block"
+              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               Capabilities
             </a>
             <a
               href="#how-it-works"
-              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-slate-50 sm:inline-block"
+              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               How It Works
             </a>
 
+            <ThemeToggle />
+
             {hasSession ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-full bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)] transition-colors hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:shadow-[0_0_24px_rgba(56,189,248,0.28)] dark:hover:bg-sky-300"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -129,7 +132,7 @@ export default function LandingPage() {
             ) : (
               <a
                 href="#login-actions"
-                className="inline-flex items-center gap-1.5 rounded-full bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)] transition-colors hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sky-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:shadow-[0_0_24px_rgba(56,189,248,0.28)] dark:hover:bg-sky-300"
               >
                 <Lock className="h-3.5 w-3.5" />
                 <span>Sign In</span>
@@ -140,19 +143,19 @@ export default function LandingPage() {
 
         {/* Centered Editorial Hero */}
         <section className="mx-auto max-w-4xl pt-16 pb-12 text-center sm:pt-20">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 font-mono text-[11px] font-medium text-emerald-300">
-            <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
+          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-1 font-mono text-[11px] font-medium text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300">
+            <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
             <span>Predictable Latency • Multi-Key Pooling • Auto-Failover</span>
           </div>
 
-          <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-50 sm:text-6xl">
+          <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-slate-50 sm:text-6xl">
             One AI Gateway.{" "}
-            <span className="bg-gradient-to-r from-sky-400 via-indigo-400 to-violet-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-400 dark:to-violet-400">
               Zero Downtime.
             </span>
           </h1>
 
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 dark:text-slate-400 sm:text-lg">
             Unify multiple LLM providers behind a single OpenAI-compatible
             endpoint. Eliminate 429 rate-limit bottlenecks, accelerate response
             times, and keep production AI apps online 24/7.
@@ -165,7 +168,7 @@ export default function LandingPage() {
           >
             <a
               href={githubLoginUrl}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-700 bg-[#121826]/90 px-5 py-3 text-xs font-semibold text-slate-100 shadow-lg transition-all hover:border-sky-400/50 hover:bg-[#182033]"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/90 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033]"
             >
               <svg
                 className="h-4 w-4 fill-current"
@@ -179,7 +182,7 @@ export default function LandingPage() {
 
             <a
               href={googleLoginUrl}
-              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-700 bg-[#121826]/90 px-5 py-3 text-xs font-semibold text-slate-100 shadow-lg transition-all hover:border-sky-400/50 hover:bg-[#182033]"
+              className="inline-flex items-center gap-2.5 rounded-xl border border-slate-300/90 bg-white/90 px-5 py-3 text-xs font-semibold text-slate-800 shadow-sm transition-all hover:border-sky-500/50 hover:bg-slate-50 dark:border-slate-700 dark:bg-[#121826]/90 dark:text-slate-100 dark:shadow-lg dark:hover:border-sky-400/50 dark:hover:bg-[#182033]"
             >
               <svg
                 className="h-4 w-4"
@@ -210,50 +213,47 @@ export default function LandingPage() {
 
         {/* Performance & Routing Flow Showcase */}
         <section className="mx-auto max-w-5xl pb-12">
-          <div className="rounded-2xl border border-slate-800/90 bg-[#0D111C]/85 p-6 shadow-2xl backdrop-blur-xl">
+          <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 shadow-xl backdrop-blur-xl dark:border-slate-800/90 dark:bg-[#0D111C]/85 dark:shadow-2xl">
             <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-3">
-              {/* Step 1: Client */}
-              <div className="rounded-xl border border-slate-800 bg-[#131928]/80 p-4">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-[#131928]/80">
                 <div className="font-mono text-[10px] font-bold tracking-wider text-slate-500">
                   01 UNIFIED REQUEST
                 </div>
-                <div className="mt-1.5 font-mono text-xs font-semibold text-slate-100">
+                <div className="mt-1.5 font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">
                   POST /v1/chat/completions
                 </div>
-                <div className="mt-1 text-xs text-slate-400">
+                <div className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Drop-in OpenAI-compatible SDK support
                 </div>
               </div>
 
-              {/* Step 2: Kinetix Smart Router */}
-              <div className="rounded-xl border border-sky-400/40 bg-sky-400/10 p-4 shadow-[0_0_24px_rgba(56,189,248,0.12)]">
+              <div className="rounded-xl border border-sky-500/35 bg-sky-50/90 p-4 dark:border-sky-400/40 dark:bg-sky-400/10 dark:shadow-[0_0_24px_rgba(56,189,248,0.12)]">
                 <div className="flex items-center justify-between">
-                  <span className="font-mono text-[10px] font-bold tracking-wider text-sky-300">
+                  <span className="font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-300">
                     02 KINETIX SMART ROUTER
                   </span>
-                  <Zap className="h-3.5 w-3.5 text-sky-400" />
+                  <Zap className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
                 </div>
-                <div className="mt-1.5 text-xs font-semibold text-slate-50">
+                <div className="mt-1.5 text-xs font-semibold text-slate-900 dark:text-slate-50">
                   Sub-5ms Speed &amp; Health Selection
                 </div>
-                <div className="mt-1 font-mono text-[11px] text-sky-300">
+                <div className="mt-1 font-mono text-[11px] text-sky-700 dark:text-sky-300">
                   Instant failover on 429 / 5xx / timeout
                 </div>
               </div>
 
-              {/* Step 3: Provider Pool */}
-              <div className="space-y-1.5 rounded-xl border border-slate-800 bg-[#131928]/80 p-3.5 font-mono text-[11px]">
-                <div className="flex items-center justify-between text-emerald-400">
+              <div className="space-y-1.5 rounded-xl border border-slate-200/80 bg-slate-50/90 p-3.5 font-mono text-[11px] dark:border-slate-800 dark:bg-[#131928]/80">
+                <div className="flex items-center justify-between text-emerald-700 dark:text-emerald-400">
                   <span>Fastest Healthy Model</span>
                   <span>~84 ms</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                   <span>Multi-Key Headroom</span>
-                  <span className="text-emerald-400">POOLED</span>
+                  <span className="text-emerald-700 dark:text-emerald-400">POOLED</span>
                 </div>
-                <div className="flex items-center justify-between text-slate-300">
+                <div className="flex items-center justify-between text-slate-700 dark:text-slate-300">
                   <span>Fallback Protection</span>
-                  <span className="text-sky-400">ACTIVE</span>
+                  <span className="text-sky-700 dark:text-sky-400">ACTIVE</span>
                 </div>
               </div>
             </div>
@@ -265,9 +265,9 @@ export default function LandingPage() {
           {METRICS.map((m) => (
             <div
               key={m.label}
-              className="rounded-xl border border-slate-800/80 bg-[#0D111C]/75 p-4 text-center backdrop-blur-md"
+              className="rounded-xl border border-slate-200/90 bg-white/80 p-4 text-center backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/75"
             >
-              <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-50">
+              <div className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900 dark:text-slate-50">
                 {m.value}
               </div>
               <div className="mt-1 font-mono text-[10px] font-semibold tracking-wider text-slate-500">
@@ -280,10 +280,10 @@ export default function LandingPage() {
         {/* Bento Feature Grid */}
         <section id="features" className="py-10">
           <div className="mb-8 text-center">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-50 sm:text-3xl">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900 dark:text-slate-50 sm:text-3xl">
               Built for Production AI Performance
             </h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
               Every capability you need to eliminate rate limits, cut latency,
               and prevent outages.
             </p>
@@ -295,22 +295,22 @@ export default function LandingPage() {
               return (
                 <div
                   key={f.title}
-                  className={`rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-6 backdrop-blur-md transition-colors hover:border-sky-400/35 ${
+                  className={`rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md transition-colors hover:border-sky-500/40 dark:border-slate-800/80 dark:bg-[#0D111C]/80 dark:hover:border-sky-400/35 ${
                     f.wide ? "md:col-span-2" : "md:col-span-2 lg:col-span-1"
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/30 bg-sky-400/10">
-                      <Icon className="h-4 w-4 text-sky-400" />
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/10 dark:border-sky-400/30 dark:bg-sky-400/10">
+                      <Icon className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                     </div>
                     <span className="font-mono text-[10px] font-bold tracking-wider text-slate-500">
                       {f.tag}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-[15px] font-semibold text-slate-100">
+                  <h3 className="mt-4 text-[15px] font-semibold text-slate-900 dark:text-slate-100">
                     {f.title}
                   </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
                     {f.desc}
                   </p>
                 </div>
@@ -321,47 +321,47 @@ export default function LandingPage() {
 
         {/* 3-Step Workflow */}
         <section id="how-it-works" className="py-12">
-          <div className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-6 backdrop-blur-md sm:p-8">
+          <div className="rounded-2xl border border-slate-200/90 bg-white/85 p-6 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/80 sm:p-8">
             <div className="flex items-center gap-2.5">
-              <Zap className="h-5 w-5 text-sky-400" />
-              <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-50">
+              <Zap className="h-5 w-5 text-sky-600 dark:text-sky-400" />
+              <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-900 dark:text-slate-50">
                 How Kinetix Gate Works
               </h2>
             </div>
 
             <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-              <div className="rounded-xl border border-slate-800 bg-[#131928]/70 p-4">
-                <div className="font-mono text-xs font-bold text-sky-400">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-[#131928]/70">
+                <div className="font-mono text-xs font-bold text-sky-600 dark:text-sky-400">
                   STEP 01
                 </div>
-                <div className="mt-1 text-sm font-semibold text-slate-100">
+                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Sign In &amp; Pool Your Keys
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Add multiple API keys per AI provider with encrypted storage
                   and per-key health monitoring.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-[#131928]/70 p-4">
-                <div className="font-mono text-xs font-bold text-indigo-400">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-[#131928]/70">
+                <div className="font-mono text-xs font-bold text-indigo-600 dark:text-indigo-400">
                   STEP 02
                 </div>
-                <div className="mt-1 text-sm font-semibold text-slate-100">
+                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Pick Your Routing Strategy
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Balance traffic by fastest latency, least load, or weighted
                   priority with automatic 429 recovery.
                 </p>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-[#131928]/70 p-4">
-                <div className="font-mono text-xs font-bold text-emerald-400">
+              <div className="rounded-xl border border-slate-200/80 bg-slate-50/90 p-4 dark:border-slate-800 dark:bg-[#131928]/70">
+                <div className="font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
                   STEP 03
                 </div>
-                <div className="mt-1 text-sm font-semibold text-slate-100">
+                <div className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">
                   Monitor Live Performance
                 </div>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
                   Track real-time latency, failover hops, token usage, and
                   estimated spend from one console.
                 </p>
@@ -371,13 +371,19 @@ export default function LandingPage() {
         </section>
 
         {/* Footer */}
-        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800/70 pt-6 text-xs text-slate-500">
+        <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-slate-500 dark:border-slate-800/70">
           <span>© 2026 Kinetix Gate • AI API Router &amp; Gateway</span>
           <div className="flex items-center gap-5">
-            <Link href="/privacy" className="hover:text-slate-300">
+            <Link
+              href="/privacy"
+              className="hover:text-slate-800 dark:hover:text-slate-300"
+            >
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-slate-300">
+            <Link
+              href="/terms"
+              className="hover:text-slate-800 dark:hover:text-slate-300"
+            >
               Terms of Service
             </Link>
           </div>

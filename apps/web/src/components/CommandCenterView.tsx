@@ -66,12 +66,12 @@ export function CommandCenterView({
         {kpiCards.map((kpi) => (
           <div
             key={kpi.label}
-            className="rounded-xl border border-slate-800/80 bg-[#0D111C]/80 p-4 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition-colors hover:border-slate-700/80"
+            className="rounded-xl border border-slate-200/90 bg-white/85 p-4 backdrop-blur-md transition-colors hover:border-slate-300 dark:border-slate-800/80 dark:bg-[#0D111C]/80 dark:hover:border-slate-700/80"
           >
             <div className="font-mono text-[10px] font-bold tracking-[0.08em] text-slate-500">
               {kpi.label}
             </div>
-            <div className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-slate-50">
+            <div className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
               {kpi.value}
             </div>
             <div className={`mt-1.5 text-xs font-medium ${kpi.accent}`}>
@@ -84,9 +84,9 @@ export function CommandCenterView({
       {/* Middle Split: Provider Pool Health + Routing Strategy */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         {/* Provider Pool Health */}
-        <section className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] xl:col-span-7">
+        <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/80 xl:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-[15px] font-semibold tracking-tight text-slate-50">
+            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
               Provider Pool Health &amp; Latency
             </h2>
             <button
@@ -112,10 +112,10 @@ export function CommandCenterView({
                 return (
                   <div
                     key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800/70 bg-[#131928]/75 px-4 py-3 transition-colors hover:border-slate-700/80"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-slate-50/90 px-4 py-3 transition-colors hover:border-slate-300 dark:border-slate-800/70 dark:bg-[#131928]/75 dark:hover:border-slate-700/80"
                   >
                     <div>
-                      <div className="text-[13px] font-semibold text-slate-100">
+                      <div className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                         {p.name}
                       </div>
                       <div className="font-mono text-[11px] text-slate-500">
@@ -154,42 +154,42 @@ export function CommandCenterView({
         </section>
 
         {/* Active Routing & Failover Strategy */}
-        <section className="rounded-2xl border border-sky-400/25 bg-[#0D111C]/80 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(56,189,248,0.1)] xl:col-span-5">
+        <section className="rounded-2xl border border-sky-500/30 bg-white/85 p-5 backdrop-blur-md dark:border-sky-400/25 dark:bg-[#0D111C]/80 xl:col-span-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold tracking-tight text-slate-50">
+            <h2 className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
               Active Routing &amp; Failover
             </h2>
-            <ShieldCheck className="h-4 w-4 text-sky-400" />
+            <ShieldCheck className="h-4 w-4 text-sky-600 dark:text-sky-400" />
           </div>
-          <div className="mt-1 font-mono text-xs font-medium text-sky-400">
+          <div className="mt-1 font-mono text-xs font-medium text-sky-600 dark:text-sky-400">
             Strategy: {strategyLabel}
           </div>
 
           <div className="mt-4 space-y-2.5">
-            <div className="rounded-xl border border-sky-400/30 bg-[#131928]/85 px-3.5 py-3">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-sky-400">
+            <div className="rounded-xl border border-sky-500/25 bg-sky-50/80 px-3.5 py-3 dark:border-sky-400/30 dark:bg-[#131928]/85">
+              <div className="font-mono text-[10px] font-bold tracking-wider text-sky-700 dark:text-sky-400">
                 01 PRIMARY
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-100">
-                Edge Gateway Worker (Upstash Redis Latency Scoring)
+              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                Smart Edge Router (Real-Time Latency Scoring)
               </div>
             </div>
 
-            <div className="rounded-xl border border-amber-400/30 bg-[#131928]/85 px-3.5 py-3">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-amber-400">
+            <div className="rounded-xl border border-amber-500/25 bg-amber-50/80 px-3.5 py-3 dark:border-amber-400/30 dark:bg-[#131928]/85">
+              <div className="font-mono text-[10px] font-bold tracking-wider text-amber-700 dark:text-amber-400">
                 02 ON 429 RATE LIMIT
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-100">
-                30s cooldown in Redis + instant next-key rotation
+              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                Automatic cooldown + instant next-key rotation
               </div>
             </div>
 
-            <div className="rounded-xl border border-indigo-400/30 bg-[#131928]/85 px-3.5 py-3">
-              <div className="font-mono text-[10px] font-bold tracking-wider text-indigo-400">
+            <div className="rounded-xl border border-indigo-500/25 bg-indigo-50/80 px-3.5 py-3 dark:border-indigo-400/30 dark:bg-[#131928]/85">
+              <div className="font-mono text-[10px] font-bold tracking-wider text-indigo-700 dark:text-indigo-400">
                 03 ON 5XX / TIMEOUT
               </div>
-              <div className="mt-0.5 text-xs font-medium text-slate-100">
-                Automatic failover to Render Router Engine pool
+              <div className="mt-0.5 text-xs font-medium text-slate-800 dark:text-slate-100">
+                Automatic failover to backup provider pool
               </div>
             </div>
           </div>
@@ -197,19 +197,19 @@ export function CommandCenterView({
       </div>
 
       {/* Bottom: Live Activity Stream */}
-      <section className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/85 p-5 backdrop-blur-md shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
+      <section className="rounded-2xl border border-slate-200/90 bg-white/85 p-5 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-sky-400" />
+            <Zap className="h-4 w-4 text-sky-600 dark:text-sky-400" />
             <h2
               id="live-activity-heading"
-              className="text-[15px] font-semibold tracking-tight text-slate-50"
+              className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50"
             >
               Live Activity Stream
             </h2>
           </div>
           <span className="font-mono text-[11px] text-slate-500">
-            Streaming via Telemetry Worker • Cloudflare D1
+            Real-Time Request Telemetry • Masked Keys
           </span>
         </div>
 

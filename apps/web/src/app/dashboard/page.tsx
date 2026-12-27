@@ -9,13 +9,14 @@ import type {
   ProviderSummary,
   RoutingStrategy,
 } from "@kinetix/shared";
-import { Check, Copy, LogOut, Pause, Play, Plus, User } from "lucide-react";
+import { Check, Copy, LogOut, Plus, User } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { PlaygroundView } from "@/components/PlaygroundView";
 import { ProviderPoolsView } from "@/components/ProviderPoolsView";
 import { RoutingPolicyView } from "@/components/RoutingPolicyView";
 import { Sidebar, type NavTab } from "@/components/Sidebar";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL ?? "";
@@ -69,7 +70,6 @@ function mapLog(r: RawLogRow): ActivityLogEntry {
 
 export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<NavTab>("overview");
-  const [motionPaused, setMotionPaused] = useState(false);
   const [copied, setCopied] = useState(false);
   const [strategy, setStrategy] =
     useState<RoutingStrategy>("speed-availability");
@@ -304,11 +304,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <div
-      className={`relative min-h-screen w-full ${
-        motionPaused ? "motion-paused" : ""
-      }`}
-    >
+    <div className="relative min-h-screen w-full">
       <AmbientBackground />
 
       <div className="relative z-10 flex min-h-screen flex-col lg:flex-row">
@@ -321,37 +317,21 @@ export default function DashboardPage() {
         <main className="flex-1 px-5 py-6 sm:px-8">
           <header className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
             <div>
-              <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-slate-50 sm:text-[26px]">
+              <h1 className="font-[family-name:var(--font-display)] text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50 sm:text-[26px]">
                 {pageMeta[activeTab].title}
               </h1>
-              <p className="mt-1 text-[13px] text-slate-400">
+              <p className="mt-1 text-[13px] text-slate-600 dark:text-slate-400">
                 {pageMeta[activeTab].subtitle}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => setMotionPaused((p) => !p)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D111C]/90 px-3 py-2 font-mono text-[11px] font-medium text-slate-300 transition-colors hover:border-slate-700 hover:text-slate-100"
-              >
-                {motionPaused ? (
-                  <>
-                    <Play className="h-3.5 w-3.5 text-sky-400" />
-                    <span>Play Motion</span>
-                  </>
-                ) : (
-                  <>
-                    <Pause className="h-3.5 w-3.5 text-slate-400" />
-                    <span>Pause Motion</span>
-                  </>
-                )}
-              </button>
+              <ThemeToggle />
 
               <button
                 type="button"
                 onClick={copyEndpoint}
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-800 bg-[#0D111C]/90 px-3 py-2 font-mono text-xs text-slate-200 transition-colors hover:border-slate-700"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
               >
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${

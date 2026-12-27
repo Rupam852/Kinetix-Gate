@@ -40,8 +40,8 @@ export function ProviderPoolsView({
                 onClick={() => setFilter(f.id)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
-                    ? "border border-sky-400/40 bg-sky-400/15 text-sky-300"
-                    : "border border-slate-800 bg-[#0D111C]/75 text-slate-400 hover:border-slate-700 hover:text-slate-200"
+                    ? "border border-sky-500/40 bg-sky-500/15 text-sky-700 dark:border-sky-400/40 dark:bg-sky-400/15 dark:text-sky-300"
+                    : "border border-slate-200 bg-white/80 text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:border-slate-800 dark:bg-[#0D111C]/75 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200"
                 }`}
               >
                 {f.label}
@@ -50,9 +50,9 @@ export function ProviderPoolsView({
           })}
         </div>
 
-        <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
-          <Shield className="h-3.5 w-3.5 text-emerald-400" />
-          <span>AES-256-GCM Encrypted • Stored in Cloudflare D1</span>
+        <div className="inline-flex items-center gap-1.5 font-mono text-[11px] text-slate-500 dark:text-slate-400">
+          <Shield className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+          <span>AES-256-GCM Encrypted Vault</span>
         </div>
       </div>
 
