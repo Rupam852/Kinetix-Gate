@@ -1,7 +1,13 @@
 import { serve } from "@hono/node-server";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { createRemoteD1Db, providerKeys, requestLogs } from "@kinetix/db";
+import {
+  createRemoteD1Db,
+  providerKeys,
+  providers,
+  requestLogs,
+  routingPolicies,
+} from "@kinetix/db";
 import {
   decryptApiKey,
   estimateCostUsd,
@@ -22,6 +28,43 @@ function getDb() {
   return createRemoteD1Db({ accountId, databaseId, apiToken });
 }
 
+/**
+ * Weighted shuffle so concurrent/heavy workloads distribute across all active keys
+ * proportionally to their weightPct instead of hammering the first key.
+ */
+function weightedOrder<T extends { weightPct: number }>(items: T[]): T[] {
+  const remaining = [...items];
+  const ordered: T[] = [];
+  while (remaining.length > 0) {
+    const totalWeight = remaining.reduce(
+      (sum, item) => sum + Math.max(1, item.weightPct || 1),
+      0
+    );
+    let pick = Math.random() * totalWeight;
+    let idx = 0;
+    for (let i = 0; i < remaining.length; i++) {
+      pick -= Math.max(1, remaining[i].weightPct || 1);
+      if (pick <= 0) {
+        idx = i;
+        break;
+      }
+    }
+    ordered.push(remaining.splice(idx, 1)[0]);
+  }
+  return ordered;
+}
+
+function isRetryableStatus(status: number): boolean {
+  return (
+    status === 429 ||
+    status >= 500 ||
+    status === 401 ||
+    status === 402 ||
+    status === 403 ||
+    status === 404
+  );
+}
+
 app.get("/health", (c) =>
   c.json({ ok: true, service: "kinetix-router-engine", role: "render-fallback" })
 );
@@ -31,45 +74,83 @@ app.post("/v1/chat/completions", async (c) => {
   if (!db) {
     return c.json({ error: "Cloudflare D1 credentials not configured" }, 500);
   }
-  const body = (await c.req.json()) as OpenAIChatRequest;
 
-  const activeKeys = await db
-    .select()
-    .from(providerKeys)
-    .where(eq(providerKeys.isActive, true));
+  const body = (await c.req.json()) as OpenAIChatRequest;
+  const virtualKeyId = c.req.header("x-kinetix-virtual-key-id") || null;
+
+  const [activeKeys, providerRows, policyRows] = await Promise.all([
+    db.select().from(providerKeys).where(eq(providerKeys.isActive, true)),
+    db.select().from(providers),
+    db.select().from(routingPolicies).where(eq(routingPolicies.id, "default")),
+  ]);
 
   if (activeKeys.length === 0) {
     return c.json({ error: "No active provider keys in pool" }, 503);
   }
 
+  const providerMap = new Map(providerRows.map((p) => [p.id, p]));
+  const policy = policyRows[0];
+  const timeoutMs = policy?.timeoutMs ?? 15000;
+
+  // Distribute requests across all active keys using weighted order
+  const orderedKeys = weightedOrder(
+    activeKeys.filter((k) => {
+      const p = providerMap.get(k.providerId);
+      return p ? p.enabled : true;
+    })
+  );
+
+  if (orderedKeys.length === 0) {
+    return c.json({ error: "All configured providers are disabled" }, 503);
+  }
+
   let hops = 0;
   let recoveredFrom: number | undefined;
   const startedAt = Date.now();
+  let lastErrorText = "";
 
-  for (const keyRow of activeKeys.slice(0, 4)) {
+  for (const keyRow of orderedKeys) {
     const providerId = keyRow.providerId as ProviderId;
     const cfg = PROVIDER_REGISTRY[providerId];
-    if (!cfg) continue;
+    const dbProvider = providerMap.get(providerId);
+    if (!cfg && !dbProvider) continue;
 
     const rawKey = await decryptApiKey(keyRow.encryptedKey, MASTER_SECRET);
-    const targetUrl = cfg.chatCompletionsUrl(process.env.CF_ACCOUNT_ID);
+    const targetUrl =
+      providerId === "custom" && dbProvider?.baseUrl
+        ? `${dbProvider.baseUrl.replace(/\/$/, "")}/chat/completions`
+        : cfg.chatCompletionsUrl(process.env.CF_ACCOUNT_ID);
+
+    const providerDefaultModel =
+      dbProvider?.defaultModel || cfg?.defaultModel || "gpt-4o-mini";
+
+    // On first attempt use requested model (unless auto/fastest); on cross-provider failover use provider's defaultModel
+    const resolvedModel =
+      body.model === "auto/fastest" || hops > 0
+        ? providerDefaultModel
+        : body.model;
+
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
 
     try {
       const upstream = await fetch(targetUrl, {
         method: "POST",
+        signal: controller.signal,
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${rawKey}`,
         },
         body: JSON.stringify({
           ...body,
-          model:
-            body.model === "auto/fastest" ? cfg.defaultModel : body.model,
+          model: resolvedModel,
         }),
       });
+      clearTimeout(timer);
 
-      if (upstream.status === 429 || upstream.status >= 500) {
+      if (isRetryableStatus(upstream.status)) {
         recoveredFrom = upstream.status;
+        lastErrorText = await upstream.text().catch(() => "");
         hops++;
         continue;
       }
@@ -85,9 +166,9 @@ app.post("/v1/chat/completions", async (c) => {
 
       const totalTokens = json.usage?.total_tokens ?? 0;
       await db.insert(requestLogs).values({
-        model: body.model,
+        model: resolvedModel,
         providerId,
-        providerRoute: cfg.name,
+        providerRoute: dbProvider?.name || cfg?.name || providerId,
         maskedKey: keyRow.maskedKey,
         statusCode: upstream.status,
         recoveredFrom: recoveredFrom ?? null,
@@ -97,16 +178,24 @@ app.post("/v1/chat/completions", async (c) => {
         completionTokens: json.usage?.completion_tokens ?? 0,
         costUsd: estimateCostUsd(providerId, totalTokens),
         workerRegion: process.env.RENDER_REGION ?? "render-node",
+        virtualKeyId,
       });
 
       return c.json(json, upstream.status as 200);
-    } catch {
+    } catch (err) {
+      clearTimeout(timer);
+      lastErrorText = err instanceof Error ? err.message : String(err);
       hops++;
     }
   }
 
   return c.json(
-    { error: "All provider keys exhausted after failover hops", hops },
+    {
+      error: "All provider keys exhausted after failover hops",
+      hops,
+      lastStatus: recoveredFrom ?? 502,
+      detail: lastErrorText.slice(0, 300),
+    },
     502
   );
 });

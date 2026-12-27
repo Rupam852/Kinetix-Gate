@@ -235,7 +235,12 @@ app.post("/v1/chat/completions", async (c) => {
           `${targetRender}/v1/chat/completions`,
           {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(virtualKeyId
+                ? { "x-kinetix-virtual-key-id": virtualKeyId }
+                : {}),
+            },
             body: JSON.stringify(body),
           }
         );
