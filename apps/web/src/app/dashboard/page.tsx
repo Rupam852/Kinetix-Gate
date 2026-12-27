@@ -88,6 +88,13 @@ export default function DashboardPage() {
   const [user, setUser] = useState<SessionUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [editingKey, setEditingKey] = useState<ApiKeyPoolEntry | null>(null);
+  const [editLabel, setEditLabel] = useState("");
+  const [editRawKey, setEditRawKey] = useState("");
+  const [editRpmLimit, setEditRpmLimit] = useState(2000);
+  const [editWeightPct, setEditWeightPct] = useState(25);
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState<string | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState("");
   const [newKeySecret, setNewKeySecret] = useState("");
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
@@ -484,6 +491,61 @@ export default function DashboardPage() {
     });
   };
 
+  const openEditKeyModal = (entry: ApiKeyPoolEntry) => {
+    setEditingKey(entry);
+    setEditLabel(entry.label);
+    setEditRawKey("");
+    setEditRpmLimit(entry.rpmLimit);
+    setEditWeightPct(entry.weightPct);
+    setEditError(null);
+  };
+
+  const handleSaveEditKey = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingKey) return;
+    if (editLabel.trim().length < 2) {
+      setEditError("Key label must be at least 2 characters.");
+      return;
+    }
+    if (editRawKey.trim() && editRawKey.trim().length < 8) {
+      setEditError("New API key must be at least 8 characters.");
+      return;
+    }
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    if (!CONTROL_API_URL || !token) return;
+    setSavingEdit(true);
+    setEditError(null);
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/api/keys/${editingKey.id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          label: editLabel.trim(),
+          rpmLimit: Math.max(1, Number(editRpmLimit) || 2000),
+          weightPct: Math.min(100, Math.max(1, Number(editWeightPct) || 25)),
+          ...(editRawKey.trim() ? { rawKey: editRawKey.trim() } : {}),
+        }),
+      });
+      if (!res.ok) {
+        const err = await res.text();
+        setEditError(err || "Failed to update key");
+        return;
+      }
+      const updated = (await res.json()) as ApiKeyPoolEntry;
+      setKeys((prev) =>
+        prev.map((k) => (k.id === updated.id ? { ...k, ...updated } : k))
+      );
+      setEditingKey(null);
+    } catch (err) {
+      setEditError(err instanceof Error ? err.message : "Network error");
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
   const signOut = () => {
     localStorage.removeItem("kinetix_session");
     setUser(null);
@@ -613,6 +675,7 @@ export default function DashboardPage() {
             <ProviderPoolsView
               keys={keys}
               loading={loadingData}
+              onEditKey={openEditKeyModal}
               onDeleteKey={handleDeleteKey}
             />
           )}
@@ -841,9 +904,133 @@ export default function DashboardPage() {
               <button
                 type="submit"
                 disabled={savingKey}
-                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-60 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 hover:bg-indigo-500 disabled:opacity-60"
               >
                 {savingKey ? "Encrypting..." : "Save to Vault"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {editingKey && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-key-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/70"
+        >
+          <form
+            onSubmit={handleSaveEditKey}
+            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]"
+          >
+            <div className="flex items-center justify-between">
+              <h2
+                id="edit-key-title"
+                className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50"
+              >
+                Edit Provider Key
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingKey(null)}
+                aria-label="Close modal"
+                className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-key-label"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Key Label
+              </label>
+              <input
+                id="edit-key-label"
+                type="text"
+                value={editLabel}
+                onChange={(e) => setEditLabel(e.target.value)}
+                placeholder="Enter key label"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="edit-key-secret"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Replace API Key (leave blank to keep {editingKey.maskedKey})
+              </label>
+              <input
+                id="edit-key-secret"
+                type="password"
+                value={editRawKey}
+                onChange={(e) => setEditRawKey(e.target.value)}
+                placeholder="Enter new API key (optional)"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label
+                  htmlFor="edit-key-rpm"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  RPM Limit
+                </label>
+                <input
+                  id="edit-key-rpm"
+                  type="number"
+                  min={1}
+                  value={editRpmLimit || ""}
+                  onChange={(e) => setEditRpmLimit(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="edit-key-weight"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Weight (%)
+                </label>
+                <input
+                  id="edit-key-weight"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={editWeightPct || ""}
+                  onChange={(e) => setEditWeightPct(Number(e.target.value))}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100"
+                />
+              </div>
+            </div>
+
+            {editError && (
+              <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
+                {editError}
+              </p>
+            )}
+
+            <div className="flex justify-end gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingKey(null)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingEdit}
+                className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 hover:bg-indigo-500 disabled:opacity-50"
+              >
+                {savingEdit ? "Saving..." : "Save Changes"}
               </button>
             </div>
           </form>

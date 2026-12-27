@@ -694,6 +694,59 @@ app.post("/api/keys", async (c) => {
   );
 });
 
+const updateKeySchema = z.object({
+  label: z.string().min(2).max(80).optional(),
+  rawKey: z.string().min(8).optional(),
+  environment: z.enum(["PROD", "BURST", "STAGING", "FALLBACK"]).optional(),
+  rpmLimit: z.number().int().positive().optional(),
+  weightPct: z.number().int().min(1).max(100).optional(),
+  isActive: z.boolean().optional(),
+});
+
+app.patch("/api/keys/:id", async (c) => {
+  const parsed = updateKeySchema.safeParse(await c.req.json());
+  if (!parsed.success) {
+    return c.json({ error: parsed.error.flatten() }, 400);
+  }
+
+  const db = getDb();
+  const updates: Partial<typeof providerKeys.$inferInsert> = {};
+  if (parsed.data.label !== undefined) updates.label = parsed.data.label;
+  if (parsed.data.environment !== undefined)
+    updates.environment = parsed.data.environment;
+  if (parsed.data.rpmLimit !== undefined)
+    updates.rpmLimit = parsed.data.rpmLimit;
+  if (parsed.data.weightPct !== undefined)
+    updates.weightPct = parsed.data.weightPct;
+  if (parsed.data.isActive !== undefined)
+    updates.isActive = parsed.data.isActive;
+  if (parsed.data.rawKey) {
+    updates.encryptedKey = await encryptApiKey(
+      parsed.data.rawKey,
+      MASTER_SECRET
+    );
+    updates.maskedKey = maskApiKey(parsed.data.rawKey);
+  }
+
+  const [updated] = await db
+    .update(providerKeys)
+    .set(updates)
+    .where(eq(providerKeys.id, c.req.param("id")))
+    .returning();
+
+  if (!updated) return c.json({ error: "Not found" }, 404);
+  return c.json({
+    id: updated.id,
+    providerId: updated.providerId,
+    label: updated.label,
+    maskedKey: updated.maskedKey,
+    environment: updated.environment,
+    rpmLimit: updated.rpmLimit,
+    weightPct: updated.weightPct,
+    isActive: updated.isActive,
+  });
+});
+
 app.delete("/api/keys/:id", async (c) => {
   const db = getDb();
   await db.delete(providerKeys).where(eq(providerKeys.id, c.req.param("id")));

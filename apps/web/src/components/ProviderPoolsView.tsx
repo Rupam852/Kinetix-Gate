@@ -2,11 +2,12 @@
 
 import React, { useState } from "react";
 import type { ApiKeyPoolEntry, ProviderId } from "@kinetix/shared";
-import { KeyRound, Shield, Trash2 } from "lucide-react";
+import { KeyRound, Pencil, Shield, Trash2 } from "lucide-react";
 
 interface ProviderPoolsViewProps {
   keys: ApiKeyPoolEntry[];
   loading?: boolean;
+  onEditKey: (entry: ApiKeyPoolEntry) => void;
   onDeleteKey: (id: string) => void;
 }
 
@@ -23,6 +24,7 @@ const FILTERS: Array<{ id: "all" | ProviderId; label: string }> = [
 export function ProviderPoolsView({
   keys,
   loading = false,
+  onEditKey,
   onDeleteKey,
 }: ProviderPoolsViewProps) {
   const [filter, setFilter] = useState<"all" | ProviderId>("all");
@@ -151,14 +153,24 @@ export function ProviderPoolsView({
                       : "HEALTHY"}
                   </span>
 
-                  <button
-                    type="button"
-                    onClick={() => onDeleteKey(k.id)}
-                    aria-label={`Delete ${k.label}`}
-                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-800 dark:hover:text-rose-400"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => onEditKey(k)}
+                      aria-label={`Edit ${k.label}`}
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:border-indigo-500/40 hover:text-indigo-600 dark:border-slate-800 dark:hover:text-indigo-400"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteKey(k.id)}
+                      aria-label={`Delete ${k.label}`}
+                      className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-800 dark:hover:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
