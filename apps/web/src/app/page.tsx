@@ -120,12 +120,7 @@ export default function LandingPage() {
 
         {/* Hero */}
         <section className="mx-auto max-w-4xl pt-14 pb-10 text-center sm:pt-20">
-          <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-600/25 bg-emerald-500/10 px-3.5 py-1 font-mono text-[11px] font-medium text-emerald-700 dark:border-emerald-400/30 dark:text-emerald-300">
-            <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-500 dark:bg-emerald-400" />
-            <span>99.99% Uptime Target • Sub-5ms Routing • AES-256 Vault</span>
-          </div>
-
-          <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-slate-50 sm:text-6xl">
+          <h1 className="font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-900 dark:text-slate-50 sm:text-6xl">
             One AI Gateway.{" "}
             <span className="bg-gradient-to-r from-sky-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-400 dark:to-violet-400">
               Zero Downtime.
