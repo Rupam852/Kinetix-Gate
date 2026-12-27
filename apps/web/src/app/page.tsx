@@ -17,9 +17,7 @@ import { RoutingPolicyView } from "@/components/RoutingPolicyView";
 import { Sidebar, type NavTab } from "@/components/Sidebar";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
-const GATEWAY_URL =
-  process.env.NEXT_PUBLIC_GATEWAY_URL ??
-  "https://kinetix-gateway-worker.rupambairagya.workers.dev/v1";
+const GATEWAY_URL = process.env.NEXT_PUBLIC_GATEWAY_URL ?? "";
 
 interface RawProviderRow {
   id: ProviderId;
@@ -310,7 +308,7 @@ export default function HomePage() {
                     isLiveApi ? "bg-emerald-400" : "bg-amber-400"
                   }`}
                 />
-                <span>{GATEWAY_URL}</span>
+                <span>{GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}</span>
                 {copied ? (
                   <Check className="h-3.5 w-3.5 text-emerald-400" />
                 ) : (

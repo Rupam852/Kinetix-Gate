@@ -6,5 +6,8 @@ compatibility_date = "2025-01-01"
 queue = "kinetix-telemetry-queue"
 binding = "TELEMETRY_QUEUE"
 
-[vars]
-RENDER_FALLBACK_URLS = "https://kinetix-router-1.onrender.com,https://kinetix-router-2.onrender.com"
+# Set these in Cloudflare Workers Dashboard -> Settings -> Variables and Secrets:
+# - UPSTASH_REDIS_REST_URL
+# - UPSTASH_REDIS_REST_TOKEN
+# - RENDER_FALLBACK_URLS (comma-separated, e.g. https://node1.onrender.com,https://node2.onrender.com)
+# - CF_ACCOUNT_ID

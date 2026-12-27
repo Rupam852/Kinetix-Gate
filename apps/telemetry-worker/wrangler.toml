@@ -7,7 +7,9 @@ queue = "kinetix-telemetry-queue"
 max_batch_size = 25
 max_batch_timeout = 2
 
+# Bind your D1 database in Cloudflare Workers Dashboard -> Settings -> Bindings (Variable name: DB)
+# or replace with your own database_id for CLI deploys:
 [[d1_databases]]
 binding = "DB"
 database_name = "kinetix-gate-db"
-database_id = "e42c9e05-adf9-4a9a-b360-29899e210afc"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
