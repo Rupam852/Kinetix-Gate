@@ -60,6 +60,20 @@ export const routingPolicies = sqliteTable("routing_policies", {
     .default(sql`(unixepoch() * 1000)`),
 });
 
+export const users = sqliteTable("users", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  email: text("email").notNull(),
+  name: text("name").notNull(),
+  avatarUrl: text("avatar_url"),
+  authProvider: text("auth_provider").notNull(), // 'github' | 'google'
+  providerUserId: text("provider_user_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp_ms" })
+    .notNull()
+    .default(sql`(unixepoch() * 1000)`),
+});
+
 export const requestLogs = sqliteTable("request_logs", {
   id: text("id")
     .primaryKey()

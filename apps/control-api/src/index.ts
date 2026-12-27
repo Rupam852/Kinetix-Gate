@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
@@ -10,6 +10,7 @@ import {
   providers,
   requestLogs,
   routingPolicies,
+  users,
 } from "@kinetix/db";
 import { encryptApiKey, maskApiKey } from "@kinetix/shared";
 
@@ -18,6 +19,9 @@ app.use("*", cors());
 
 const MASTER_SECRET =
   process.env.KINETIX_MASTER_SECRET ?? "dev-master-secret-change-in-prod";
+const FRONTEND_URL = (
+  process.env.FRONTEND_URL ?? "https://kinetix-gate.pages.dev"
+).replace(/\/$/, "");
 
 function getDb() {
   const accountId = process.env.CF_ACCOUNT_ID ?? "";
@@ -31,9 +35,230 @@ function getDb() {
   return createRemoteD1Db({ accountId, databaseId, apiToken });
 }
 
+async function signSessionToken(payload: Record<string, unknown>): Promise<string> {
+  const secret = process.env.AUTH_JWT_SECRET ?? MASTER_SECRET;
+  const header = Buffer.from(JSON.stringify({ alg: "HS256", typ: "JWT" })).toString("base64url");
+  const body = Buffer.from(
+    JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + 7 * 86400 })
+  ).toString("base64url");
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    key,
+    new TextEncoder().encode(`${header}.${body}`)
+  );
+  const sigB64 = Buffer.from(sig).toString("base64url");
+  return `${header}.${body}.${sigB64}`;
+}
+
+async function verifySessionToken(token: string): Promise<Record<string, unknown> | null> {
+  try {
+    const [header, body, sig] = token.split(".");
+    if (!header || !body || !sig) return null;
+    const secret = process.env.AUTH_JWT_SECRET ?? MASTER_SECRET;
+    const key = await crypto.subtle.importKey(
+      "raw",
+      new TextEncoder().encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const ok = await crypto.subtle.verify(
+      "HMAC",
+      key,
+      Buffer.from(sig, "base64url"),
+      new TextEncoder().encode(`${header}.${body}`)
+    );
+    if (!ok) return null;
+    const decoded = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as {
+      exp?: number;
+    };
+    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
 app.get("/health", (c) =>
   c.json({ ok: true, service: "kinetix-control-api", timestamp: Date.now() })
 );
+
+// --- GitHub OAuth ---
+app.get("/auth/github", (c) => {
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  if (!clientId) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=github_not_configured`);
+  }
+  const url = new URL("https://github.com/login/oauth/authorize");
+  url.searchParams.set("client_id", clientId);
+  url.searchParams.set("scope", "read:user user:email");
+  return c.redirect(url.toString());
+});
+
+app.get("/auth/github/callback", async (c) => {
+  const code = c.req.query("code");
+  const clientId = process.env.GITHUB_CLIENT_ID;
+  const clientSecret = process.env.GITHUB_CLIENT_SECRET;
+  if (!code || !clientId || !clientSecret) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=github_callback_failed`);
+  }
+
+  const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
+    method: "POST",
+    headers: { Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ client_id: clientId, client_secret: clientSecret, code }),
+  });
+  const tokenData = (await tokenRes.json()) as { access_token?: string };
+  if (!tokenData.access_token) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=github_token_failed`);
+  }
+
+  const userRes = await fetch("https://api.github.com/user", {
+    headers: {
+      Authorization: `Bearer ${tokenData.access_token}`,
+      "User-Agent": "Kinetix-Gate",
+    },
+  });
+  const ghUser = (await userRes.json()) as {
+    id: number;
+    login: string;
+    name?: string;
+    email?: string;
+    avatar_url?: string;
+  };
+
+  const db = getDb();
+  const providerUserId = String(ghUser.id);
+  const existing = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.authProvider, "github"), eq(users.providerUserId, providerUserId)));
+
+  let userId = existing[0]?.id;
+  const email = ghUser.email ?? `${ghUser.login}@users.noreply.github.com`;
+  const name = ghUser.name ?? ghUser.login;
+
+  if (!userId) {
+    const [inserted] = await db
+      .insert(users)
+      .values({
+        email,
+        name,
+        avatarUrl: ghUser.avatar_url ?? null,
+        authProvider: "github",
+        providerUserId,
+      })
+      .returning();
+    userId = inserted.id;
+  }
+
+  const jwt = await signSessionToken({
+    sub: userId,
+    name,
+    email,
+    avatarUrl: ghUser.avatar_url ?? null,
+    provider: "github",
+  });
+  return c.redirect(`${FRONTEND_URL}/dashboard?token=${encodeURIComponent(jwt)}`);
+});
+
+// --- Google OAuth ---
+app.get("/auth/google", (c) => {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const origin = new URL(c.req.url).origin;
+  if (!clientId) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=google_not_configured`);
+  }
+  const url = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  url.searchParams.set("client_id", clientId);
+  url.searchParams.set("redirect_uri", `${origin}/auth/google/callback`);
+  url.searchParams.set("response_type", "code");
+  url.searchParams.set("scope", "openid email profile");
+  return c.redirect(url.toString());
+});
+
+app.get("/auth/google/callback", async (c) => {
+  const code = c.req.query("code");
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const origin = new URL(c.req.url).origin;
+  if (!code || !clientId || !clientSecret) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=google_callback_failed`);
+  }
+
+  const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({
+      code,
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: `${origin}/auth/google/callback`,
+      grant_type: "authorization_code",
+    }),
+  });
+  const tokenData = (await tokenRes.json()) as { access_token?: string };
+  if (!tokenData.access_token) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=google_token_failed`);
+  }
+
+  const userRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+  const gUser = (await userRes.json()) as {
+    id: string;
+    email: string;
+    name?: string;
+    picture?: string;
+  };
+
+  const db = getDb();
+  const existing = await db
+    .select()
+    .from(users)
+    .where(and(eq(users.authProvider, "google"), eq(users.providerUserId, gUser.id)));
+
+  let userId = existing[0]?.id;
+  const name = gUser.name ?? gUser.email.split("@")[0];
+
+  if (!userId) {
+    const [inserted] = await db
+      .insert(users)
+      .values({
+        email: gUser.email,
+        name,
+        avatarUrl: gUser.picture ?? null,
+        authProvider: "google",
+        providerUserId: gUser.id,
+      })
+      .returning();
+    userId = inserted.id;
+  }
+
+  const jwt = await signSessionToken({
+    sub: userId,
+    name,
+    email: gUser.email,
+    avatarUrl: gUser.picture ?? null,
+    provider: "google",
+  });
+  return c.redirect(`${FRONTEND_URL}/dashboard?token=${encodeURIComponent(jwt)}`);
+});
+
+app.get("/auth/me", async (c) => {
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "");
+  const payload = await verifySessionToken(token);
+  if (!payload) return c.json({ error: "Unauthorized" }, 401);
+  return c.json({ user: payload });
+});
 
 app.get("/api/overview", async (c) => {
   const db = getDb();
