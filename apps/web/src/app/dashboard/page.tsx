@@ -91,6 +91,8 @@ export default function DashboardPage() {
   const [newKeyLabel, setNewKeyLabel] = useState("");
   const [newKeySecret, setNewKeySecret] = useState("");
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
+  const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-2.5-pro");
+  const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
   const [savingKey, setSavingKey] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [show2FAModal, setShow2FAModal] = useState(false);
@@ -268,6 +270,10 @@ export default function DashboardPage() {
           providerId: newKeyProvider,
           label: newKeyLabel.trim(),
           rawKey: newKeySecret.trim(),
+          defaultModel:
+            newKeyModelChoice === "__custom__"
+              ? newKeyCustomModel.trim() || undefined
+              : newKeyModelChoice,
         }),
       });
       if (!res.ok) {
@@ -282,6 +288,7 @@ export default function DashboardPage() {
       ]);
       setNewKeyLabel("");
       setNewKeySecret("");
+      setNewKeyCustomModel("");
       setShowAddModal(false);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Network error");
@@ -586,15 +593,95 @@ export default function DashboardPage() {
                 id="key-provider"
                 className="mt-1"
                 value={newKeyProvider}
-                onChange={(val) => setNewKeyProvider(val)}
+                onChange={(val) => {
+                  setNewKeyProvider(val);
+                  const defaults: Record<ProviderId, string> = {
+                    gemini: "gemini-2.5-pro",
+                    cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                    grok: "grok-3-fast",
+                    openrouter: "anthropic/claude-3.7-sonnet",
+                    custom: "__custom__",
+                  };
+                  setNewKeyModelChoice(defaults[val]);
+                }}
                 options={[
-                  { value: "gemini", label: "Google Gemini", hint: "gemini-2.5-pro" },
-                  { value: "cloudflare", label: "Cloudflare Workers AI", hint: "llama-3.3-70b" },
-                  { value: "grok", label: "Grok (xAI)", hint: "grok-3-fast" },
-                  { value: "openrouter", label: "OpenRouter", hint: "claude-3.7-sonnet" },
-                  { value: "custom", label: "Custom OpenAI-Compatible", hint: "gpt-4o-mini" },
+                  { value: "gemini", label: "Google Gemini" },
+                  { value: "cloudflare", label: "Cloudflare Workers AI" },
+                  { value: "grok", label: "Grok (xAI)" },
+                  { value: "openrouter", label: "OpenRouter" },
+                  { value: "custom", label: "Custom OpenAI-Compatible" },
                 ]}
               />
+            </div>
+            <div>
+              <label
+                htmlFor="key-model"
+                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+              >
+                Model
+              </label>
+              <CustomSelect
+                id="key-model"
+                className="mt-1"
+                value={newKeyModelChoice}
+                onChange={(val) => setNewKeyModelChoice(val)}
+                options={[
+                  ...(newKeyProvider === "gemini"
+                    ? [
+                        { value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
+                        { value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
+                        { value: "gemini-2.0-flash", label: "gemini-2.0-flash" },
+                      ]
+                    : newKeyProvider === "cloudflare"
+                      ? [
+                          {
+                            value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                            label: "llama-3.3-70b-instruct-fp8-fast",
+                          },
+                          {
+                            value: "@cf/meta/llama-3.1-8b-instruct-fast",
+                            label: "llama-3.1-8b-instruct-fast",
+                          },
+                        ]
+                      : newKeyProvider === "grok"
+                        ? [
+                            { value: "grok-3-fast", label: "grok-3-fast" },
+                            { value: "grok-3", label: "grok-3" },
+                          ]
+                        : newKeyProvider === "openrouter"
+                          ? [
+                              {
+                                value: "anthropic/claude-3.7-sonnet",
+                                label: "anthropic/claude-3.7-sonnet",
+                              },
+                              {
+                                value: "openai/gpt-4o-mini",
+                                label: "openai/gpt-4o-mini",
+                              },
+                              {
+                                value: "deepseek/deepseek-r1",
+                                label: "deepseek/deepseek-r1",
+                              },
+                            ]
+                          : [
+                              { value: "gpt-4o-mini", label: "gpt-4o-mini" },
+                              { value: "gpt-4o", label: "gpt-4o" },
+                            ]),
+                  {
+                    value: "__custom__",
+                    label: "Custom Model (Type your own)",
+                  },
+                ]}
+              />
+              {newKeyModelChoice === "__custom__" && (
+                <input
+                  type="text"
+                  placeholder="Enter model name (e.g. gpt-4o, deepseek-chat)"
+                  value={newKeyCustomModel}
+                  onChange={(e) => setNewKeyCustomModel(e.target.value)}
+                  className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                />
+              )}
             </div>
             <div>
               <label

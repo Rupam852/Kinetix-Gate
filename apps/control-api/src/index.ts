@@ -605,6 +605,7 @@ const createKeySchema = z.object({
     .default("PROD"),
   rpmLimit: z.number().int().positive().default(2000),
   weightPct: z.number().int().min(1).max(100).default(25),
+  defaultModel: z.string().trim().min(1).max(120).optional(),
 });
 
 app.post("/api/keys", async (c) => {
@@ -614,10 +615,24 @@ app.post("/api/keys", async (c) => {
   }
 
   const db = getDb();
-  const { providerId, label, rawKey, environment, rpmLimit, weightPct } =
-    parsed.data;
+  const {
+    providerId,
+    label,
+    rawKey,
+    environment,
+    rpmLimit,
+    weightPct,
+    defaultModel,
+  } = parsed.data;
   const encryptedKey = await encryptApiKey(rawKey, MASTER_SECRET);
   const maskedKey = maskApiKey(rawKey);
+
+  if (defaultModel) {
+    await db
+      .update(providers)
+      .set({ defaultModel })
+      .where(eq(providers.id, providerId));
+  }
 
   const [created] = await db
     .insert(providerKeys)

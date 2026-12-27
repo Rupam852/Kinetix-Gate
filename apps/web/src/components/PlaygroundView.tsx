@@ -10,12 +10,16 @@ interface PlaygroundViewProps {
 
 export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
   const [model, setModel] = useState("auto/fastest");
+  const [customModel, setCustomModel] = useState("");
   const [virtualKey, setVirtualKey] = useState("");
   const [prompt, setPrompt] = useState(
     "Hello from Kinetix Gate! Reply in one short sentence."
   );
   const [loading, setLoading] = useState(false);
   const [output, setOutput] = useState<string | null>(null);
+
+  const resolvedModel =
+    model === "__custom__" ? customModel.trim() || "auto/fastest" : model;
 
   const runLiveRequest = async () => {
     setLoading(true);
@@ -32,7 +36,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
         method: "POST",
         headers,
         body: JSON.stringify({
-          model,
+          model: resolvedModel,
           messages: [{ role: "user", content: prompt }],
         }),
       });
@@ -100,8 +104,21 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
                   label: "claude-3.7-sonnet",
                   hint: "OpenRouter",
                 },
+                {
+                  value: "__custom__",
+                  label: "Custom Model (Type your own)",
+                },
               ]}
             />
+            {model === "__custom__" && (
+              <input
+                type="text"
+                placeholder="Enter model name (e.g. gpt-4o, gemini-2.5-flash)"
+                value={customModel}
+                onChange={(e) => setCustomModel(e.target.value)}
+                className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+              />
+            )}
           </div>
 
           <div>
