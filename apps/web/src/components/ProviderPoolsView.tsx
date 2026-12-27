@@ -15,6 +15,7 @@ const FILTERS: Array<{ id: "all" | ProviderId; label: string }> = [
   { id: "all", label: "All Providers" },
   { id: "gemini", label: "Google Gemini" },
   { id: "cloudflare", label: "Cloudflare AI" },
+  { id: "groq", label: "Groq" },
   { id: "grok", label: "Grok (xAI)" },
   { id: "openrouter", label: "OpenRouter" },
   { id: "nvidia", label: "NVIDIA NIM" },

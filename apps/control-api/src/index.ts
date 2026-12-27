@@ -601,6 +601,7 @@ const createKeySchema = z.object({
     "cloudflare",
     "gemini",
     "grok",
+    "groq",
     "openrouter",
     "nvidia",
     "custom",
@@ -640,17 +641,29 @@ app.post("/api/keys", async (c) => {
   const encryptedKey = await encryptApiKey(rawKey, MASTER_SECRET);
   const maskedKey = maskApiKey(rawKey);
 
-  if (providerId === "nvidia") {
+  if (providerId === "nvidia" || providerId === "groq") {
     const existing = await db
       .select({ id: providers.id })
       .from(providers)
-      .where(eq(providers.id, "nvidia"));
+      .where(eq(providers.id, providerId));
     if (existing.length === 0) {
+      const cfg =
+        providerId === "nvidia"
+          ? {
+              name: "NVIDIA NIM",
+              baseUrl: "https://integrate.api.nvidia.com/v1",
+              defaultModel: defaultModel || "nvidia/nemotron-3-ultra-550b-a55b",
+            }
+          : {
+              name: "Groq",
+              baseUrl: "https://api.groq.com/openai/v1",
+              defaultModel: defaultModel || "openai/gpt-oss-120b",
+            };
       await db.insert(providers).values({
-        id: "nvidia",
-        name: "NVIDIA NIM",
-        baseUrl: "https://integrate.api.nvidia.com/v1",
-        defaultModel: defaultModel || "meta/llama-3.1-70b-instruct",
+        id: providerId,
+        name: cfg.name,
+        baseUrl: cfg.baseUrl,
+        defaultModel: cfg.defaultModel,
         enabled: true,
       });
     }

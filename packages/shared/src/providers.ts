@@ -40,6 +40,13 @@ export const PROVIDER_REGISTRY: Record<ProviderId, ProviderEndpointConfig> = {
     defaultModel: "grok-3-fast",
     costPer1MTokensUsd: 2.0,
   },
+  groq: {
+    id: "groq",
+    name: "Groq",
+    chatCompletionsUrl: () => "https://api.groq.com/openai/v1/chat/completions",
+    defaultModel: "openai/gpt-oss-120b",
+    costPer1MTokensUsd: 0.2,
+  },
   openrouter: {
     id: "openrouter",
     name: "OpenRouter",

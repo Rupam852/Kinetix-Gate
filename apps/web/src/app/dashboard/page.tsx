@@ -80,40 +80,70 @@ function getModelOptionsForProvider(providerId: ProviderId) {
     gemini: [
       { value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
       { value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
-      { value: "gemini-2.0-flash", label: "gemini-2.0-flash" },
+      { value: "gemini-2.5-flash-lite", label: "gemini-2.5-flash-lite" },
+      { value: "gemini-3-flash-preview", label: "gemini-3-flash-preview" },
+      { value: "gemini-3.1-pro-preview", label: "gemini-3.1-pro-preview" },
+      {
+        value: "gemini-3.1-flash-lite-preview",
+        label: "gemini-3.1-flash-lite-preview",
+      },
+      { value: "gemma-4-31b-it", label: "gemma-4-31b-it" },
     ],
     cloudflare: [
       {
         value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
         label: "llama-3.3-70b-instruct-fp8-fast",
       },
+      { value: "@cf/openai/gpt-oss-120b", label: "gpt-oss-120b" },
       {
-        value: "@cf/meta/llama-3.1-8b-instruct-fast",
-        label: "llama-3.1-8b-instruct-fast",
+        value: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
+        label: "deepseek-v4.1-flash-1214",
       },
+      { value: "@cf/zai-org/glm-5.3", label: "glm-5.3" },
+      { value: "@cf/zai-org/glm-4.7-flash", label: "glm-4.7-flash" },
     ],
     grok: [
       { value: "grok-3-fast", label: "grok-3-fast" },
       { value: "grok-3", label: "grok-3" },
     ],
+    groq: [
+      { value: "openai/gpt-oss-120b", label: "openai/gpt-oss-120b" },
+      { value: "openai/gpt-oss-20b", label: "openai/gpt-oss-20b" },
+      { value: "qwen/qwen3.8-27b", label: "qwen/qwen3.8-27b" },
+      { value: "allam-2-7b", label: "allam-2-7b" },
+    ],
     openrouter: [
+      { value: "openrouter/free", label: "openrouter/free" },
       {
-        value: "anthropic/claude-3.7-sonnet",
-        label: "anthropic/claude-3.7-sonnet",
+        value: "google/gemma-4-31b-it:free",
+        label: "google/gemma-4-31b-it:free",
       },
+      {
+        value: "nvidia/nemotron-3.5-super-vl:free",
+        label: "nvidia/nemotron-3.5-super-vl:free",
+      },
+      { value: "z-ai/glm-5.3:free", label: "z-ai/glm-5.3:free" },
       { value: "openai/gpt-4o-mini", label: "openai/gpt-4o-mini" },
-      { value: "deepseek/deepseek-r1", label: "deepseek/deepseek-r1" },
     ],
     nvidia: [
       {
-        value: "meta/llama-3.1-70b-instruct",
-        label: "meta/llama-3.1-70b-instruct",
+        value: "nvidia/nemotron-3-ultra-550b-a55b",
+        label: "nvidia/nemotron-3-ultra-550b-a55b",
       },
       {
-        value: "meta/llama-3.3-70b-instruct",
-        label: "meta/llama-3.3-70b-instruct",
+        value: "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        label: "nvidia/nemotron-3.5-super-vl-120b-a12b",
       },
-      { value: "deepseek-ai/deepseek-r1", label: "deepseek-ai/deepseek-r1" },
+      {
+        value: "nvidia/nemotron-3.5-lightning-30b-a3b",
+        label: "nvidia/nemotron-3.5-lightning-30b-a3b",
+      },
+      { value: "moonshotai/kimi-k3.1-pro", label: "moonshotai/kimi-k3.1-pro" },
+      {
+        value: "minimaxai/minimax-m3.1-flash",
+        label: "minimaxai/minimax-m3.1-flash",
+      },
+      { value: "google/gemma-3-12b-it", label: "google/gemma-3-12b-it" },
     ],
     custom: [
       { value: "gpt-4o-mini", label: "gpt-4o-mini" },
@@ -833,8 +863,9 @@ export default function DashboardPage() {
                     gemini: "gemini-2.5-pro",
                     cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                     grok: "grok-3-fast",
-                    openrouter: "anthropic/claude-3.7-sonnet",
-                    nvidia: "meta/llama-3.1-70b-instruct",
+                    groq: "openai/gpt-oss-120b",
+                    openrouter: "openrouter/free",
+                    nvidia: "nvidia/nemotron-3-ultra-550b-a55b",
                     custom: "__custom__",
                   };
                   setNewKeyModelChoice(defaults[val]);
@@ -842,6 +873,7 @@ export default function DashboardPage() {
                 options={[
                   { value: "gemini", label: "Google Gemini" },
                   { value: "cloudflare", label: "Cloudflare Workers AI" },
+                  { value: "groq", label: "Groq" },
                   { value: "grok", label: "Grok (xAI)" },
                   { value: "openrouter", label: "OpenRouter" },
                   { value: "nvidia", label: "NVIDIA NIM" },

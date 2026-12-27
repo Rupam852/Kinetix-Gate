@@ -86,8 +86,8 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
                   hint: "Speed & Availability",
                 },
                 {
-                  value: "gemini-2.5-pro",
-                  label: "gemini-2.5-pro",
+                  value: "gemini-2.5-flash",
+                  label: "gemini-2.5-flash",
                   hint: "Google Gemini",
                 },
                 {
@@ -96,18 +96,18 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
                   hint: "Cloudflare Workers AI",
                 },
                 {
-                  value: "grok-3-fast",
-                  label: "grok-3-fast",
-                  hint: "xAI",
+                  value: "openai/gpt-oss-120b",
+                  label: "openai/gpt-oss-120b",
+                  hint: "Groq",
                 },
                 {
-                  value: "anthropic/claude-3.7-sonnet",
-                  label: "claude-3.7-sonnet",
+                  value: "openrouter/free",
+                  label: "openrouter/free",
                   hint: "OpenRouter",
                 },
                 {
-                  value: "meta/llama-3.1-70b-instruct",
-                  label: "llama-3.1-70b-instruct",
+                  value: "nvidia/nemotron-3-ultra-550b-a55b",
+                  label: "nemotron-3-ultra-550b",
                   hint: "NVIDIA NIM",
                 },
                 {
