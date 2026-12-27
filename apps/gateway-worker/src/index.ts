@@ -11,6 +11,8 @@ interface Env {
   TELEMETRY_QUEUE: Queue;
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
+  UPSTASH_REDIS_2_REST_URL?: string;
+  UPSTASH_REDIS_2_REST_TOKEN?: string;
   RENDER_FALLBACK_URLS?: string; // Comma-separated Render router-engine URLs across accounts
   RENDER_FALLBACK_URL?: string;  // Single fallback URL (backwards compatible)
   CF_ACCOUNT_ID?: string;
@@ -21,31 +23,33 @@ interface Env {
 const app = new Hono<{ Bindings: Env }>();
 app.use("*", cors());
 
-async function redisGet(env: Env, key: string): Promise<string | null> {
-  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return null;
-  const res = await fetch(
-    `${env.UPSTASH_REDIS_REST_URL}/get/${encodeURIComponent(key)}`,
-    {
-      headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}` },
-    }
-  );
+async function redisGet(
+  url: string | undefined,
+  token: string | undefined,
+  key: string
+): Promise<string | null> {
+  if (!url || !token) return null;
+  const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) return null;
   const data = (await res.json()) as { result: string | null };
   return data.result;
 }
 
 async function redisSetEx(
-  env: Env,
+  url: string | undefined,
+  token: string | undefined,
   key: string,
   seconds: number,
   value: string
 ): Promise<void> {
-  if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) return;
+  if (!url || !token) return;
   await fetch(
-    `${env.UPSTASH_REDIS_REST_URL}/setex/${encodeURIComponent(key)}/${seconds}/${encodeURIComponent(value)}`,
+    `${url}/setex/${encodeURIComponent(key)}/${seconds}/${encodeURIComponent(value)}`,
     {
       method: "POST",
-      headers: { Authorization: `Bearer ${env.UPSTASH_REDIS_REST_TOKEN}` },
+      headers: { Authorization: `Bearer ${token}` },
     }
   );
 }
@@ -68,11 +72,22 @@ app.post("/v1/chat/completions", async (c) => {
   const startedAt = Date.now();
   const candidates: ProviderId[] = ["cloudflare", "gemini", "openrouter", "grok"];
 
-  // Sort candidates by cached Redis P50 latency if available
+  const cooldownUrl =
+    c.env.UPSTASH_REDIS_2_REST_URL || c.env.UPSTASH_REDIS_REST_URL;
+  const cooldownToken =
+    c.env.UPSTASH_REDIS_2_REST_TOKEN || c.env.UPSTASH_REDIS_REST_TOKEN;
+
+  // Sort candidates by cached Redis 1 P50 latency & Redis 2 cooldown state
   const scored = await Promise.all(
     candidates.map(async (id) => {
-      const lat = await redisGet(c.env, `probe:latency:${id}`);
-      const cooled = await redisGet(c.env, `cooldown:provider:${id}`);
+      const [lat, cooled] = await Promise.all([
+        redisGet(
+          c.env.UPSTASH_REDIS_REST_URL,
+          c.env.UPSTASH_REDIS_REST_TOKEN,
+          `probe:latency:${id}`
+        ),
+        redisGet(cooldownUrl, cooldownToken, `cooldown:provider:${id}`),
+      ]);
       return {
         id,
         latency: lat ? Number(lat) : 200,
@@ -116,7 +131,13 @@ app.post("/v1/chat/completions", async (c) => {
 
       if (upstream.status === 429 || upstream.status >= 500) {
         recoveredFrom = upstream.status;
-        await redisSetEx(c.env, `cooldown:provider:${target.id}`, 30, "1");
+        await redisSetEx(
+          cooldownUrl,
+          cooldownToken,
+          `cooldown:provider:${target.id}`,
+          30,
+          "1"
+        );
         hops++;
         continue;
       }
