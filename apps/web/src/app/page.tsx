@@ -17,8 +17,6 @@ import {
 import { AmbientBackground } from "@/components/AmbientBackground";
 
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
-const GATEWAY_URL =
-  process.env.NEXT_PUBLIC_GATEWAY_URL ?? "https://your-gateway.workers.dev/v1";
 
 const FEATURES = [
   {
@@ -207,7 +205,7 @@ export default function LandingPage() {
 {`import OpenAI from "openai";
 
 const client = new OpenAI({
-  baseURL: "${GATEWAY_URL}",
+  baseURL: "https://your-gateway.workers.dev/v1",
   apiKey: process.env.KINETIX_VIRTUAL_KEY,
 });
 
