@@ -543,6 +543,7 @@ export default function DashboardPage() {
               logs={logs}
               totalKeysCount={keys.length}
               strategyLabel={strategy}
+              view={activeTab === "activity" ? "activity" : "overview"}
               onOpenPools={() => setActiveTab("pools")}
               onOpenRouting={() => setActiveTab("routing")}
             />
