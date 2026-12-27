@@ -11,7 +11,8 @@ interface Env {
   TELEMETRY_QUEUE: Queue;
   UPSTASH_REDIS_REST_URL?: string;
   UPSTASH_REDIS_REST_TOKEN?: string;
-  RENDER_FALLBACK_URL?: string;
+  RENDER_FALLBACK_URLS?: string; // Comma-separated Render router-engine URLs across accounts
+  RENDER_FALLBACK_URL?: string;  // Single fallback URL (backwards compatible)
   CF_ACCOUNT_ID?: string;
   CONTROL_API_URL?: string;
   KINETIX_MASTER_SECRET?: string;
@@ -153,20 +154,38 @@ app.post("/v1/chat/completions", async (c) => {
     }
   }
 
-  // Final fallback: delegate to Render Router Engine
-  if (c.env.RENDER_FALLBACK_URL) {
-    const fallbackRes = await fetch(
-      `${c.env.RENDER_FALLBACK_URL}/v1/chat/completions`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+  // Final fallback: load-balance & failover across multiple Render Router Engine URLs
+  const renderListRaw =
+    c.env.RENDER_FALLBACK_URLS || c.env.RENDER_FALLBACK_URL || "";
+  const renderUrls = renderListRaw
+    .split(",")
+    .map((u) => u.trim().replace(/\/$/, ""))
+    .filter(Boolean);
+
+  if (renderUrls.length > 0) {
+    // Pick a random starting node for load distribution, then failover through the rest
+    const offset = Math.floor(Math.random() * renderUrls.length);
+    for (let i = 0; i < renderUrls.length; i++) {
+      const targetRender = renderUrls[(offset + i) % renderUrls.length];
+      try {
+        const fallbackRes = await fetch(
+          `${targetRender}/v1/chat/completions`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          }
+        );
+        if (fallbackRes.ok || (fallbackRes.status !== 429 && fallbackRes.status < 500)) {
+          return new Response(fallbackRes.body, {
+            status: fallbackRes.status,
+            headers: { "Content-Type": "application/json" },
+          });
+        }
+      } catch {
+        // Try next Render backend URL
       }
-    );
-    return new Response(fallbackRes.body, {
-      status: fallbackRes.status,
-      headers: { "Content-Type": "application/json" },
-    });
+    }
   }
 
   return c.json(

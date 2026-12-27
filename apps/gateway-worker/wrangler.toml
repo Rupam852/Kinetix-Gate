@@ -7,4 +7,4 @@ queue = "kinetix-telemetry-queue"
 binding = "TELEMETRY_QUEUE"
 
 [vars]
-RENDER_FALLBACK_URL = "https://kinetix-router-engine.onrender.com"
+RENDER_FALLBACK_URLS = "https://kinetix-router-1.onrender.com,https://kinetix-router-2.onrender.com"
