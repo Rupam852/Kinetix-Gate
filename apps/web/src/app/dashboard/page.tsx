@@ -529,7 +529,7 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-sky-500 dark:bg-sky-400 dark:text-slate-950 dark:shadow-[0_0_24px_rgba(56,189,248,0.25)] dark:hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition-colors hover:bg-indigo-500"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Add Provider Key</span>

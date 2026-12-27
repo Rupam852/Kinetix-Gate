@@ -6,33 +6,36 @@ export function AmbientBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F4F6F9] transition-colors duration-200 dark:bg-[#07090E]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#f4f6fa] transition-colors duration-200 dark:bg-[#030712]"
     >
-      {/* Architectural subtle grid */}
+      {/* Subtle Material Grid */}
       <div className="kinetix-grid-bg absolute inset-0 opacity-90" />
 
-      {/* GPU-composited drifting radial orbs */}
+      {/* Neo-style soft indigo, purple & sky mesh orbs */}
       <div
-        className="ambient-orb-a absolute top-[20%] left-[16%] h-[520px] w-[520px] rounded-full blur-[140px]"
+        className="ambient-orb-a absolute top-[-15%] left-[-10%] h-[55%] w-[55%] rounded-full blur-[140px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(56, 189, 248, 0.55) 0%, rgba(56, 189, 248, 0) 70%)",
+            "radial-gradient(circle, rgba(99, 102, 241, 0.14) 0%, rgba(99, 102, 241, 0) 70%)",
         }}
       />
       <div
-        className="ambient-orb-b absolute top-[12%] right-[6%] h-[500px] w-[500px] rounded-full blur-[150px]"
+        className="ambient-orb-b absolute bottom-[-5%] right-[-5%] h-[500px] w-[50%] rounded-full blur-[160px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(129, 140, 248, 0.55) 0%, rgba(129, 140, 248, 0) 70%)",
+            "radial-gradient(circle, rgba(147, 51, 234, 0.11) 0%, rgba(147, 51, 234, 0) 70%)",
         }}
       />
       <div
-        className="ambient-orb-c absolute bottom-[-12%] left-[42%] h-[540px] w-[540px] rounded-full blur-[150px]"
+        className="ambient-orb-c absolute top-[40%] left-[35%] h-[360px] w-[360px] rounded-full blur-[110px]"
         style={{
           background:
-            "radial-gradient(circle, rgba(139, 92, 246, 0.45) 0%, rgba(139, 92, 246, 0) 70%)",
+            "radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, rgba(56, 189, 248, 0) 70%)",
         }}
       />
+
+      {/* Radial vignette */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_60%_at_50%_0%,transparent_55%,#f4f6fa_100%)] dark:bg-[radial-gradient(ellipse_85%_60%_at_50%_0%,transparent_55%,#030712_100%)]" />
     </div>
   );
 }

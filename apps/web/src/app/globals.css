@@ -17,9 +17,17 @@
 
 :root.dark {
   color-scheme: dark;
-  --scrollbar-track: #07090e;
-  --scrollbar-thumb: #1e293b;
+  --scrollbar-track: #030712;
+  --scrollbar-thumb: #1e2d4a;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display), "Inter", sans-serif;
+  letter-spacing: -0.02em;
 }
 
 @supports not (scrollbar-color: auto) {
@@ -107,18 +115,18 @@
   }
 }
 
-/* Subtle architectural grid overlay (eye-comfort light & dark) */
+/* Subtle Material Grid overlay (Neo Files style) */
 .kinetix-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
-  background-size: 64px 64px;
+    linear-gradient(to right, rgba(15, 23, 42, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
 }
 
 :root.dark .kinetix-grid-bg {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
 }
 
 /* Responsive activity log table with container query */

@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { Bricolage_Grotesque, DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const bricolage = Bricolage_Grotesque({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
   variable: "--font-display",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
+const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-mono",
@@ -35,7 +35,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${bricolage.variable} ${dmSans.variable} ${ibmPlexMono.variable} dark`}
+      className={`${plusJakarta.variable} ${inter.variable} ${jetbrainsMono.variable} dark`}
       suppressHydrationWarning
     >
       <head>
@@ -46,7 +46,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-[#F4F6F9] text-slate-900 dark:bg-[#07090E] dark:text-slate-50 font-sans antialiased selection:bg-sky-500/20 selection:text-sky-700 dark:selection:bg-sky-400/25 dark:selection:text-sky-200 overflow-x-hidden transition-colors duration-200">
+      <body className="bg-[#f4f6fa] text-[#0f172a] dark:bg-[#030712] dark:text-[#e2e8f0] font-sans antialiased selection:bg-indigo-500/25 selection:text-indigo-700 dark:selection:bg-indigo-500/30 dark:selection:text-indigo-200 overflow-x-hidden transition-colors duration-200">
         {children}
       </body>
     </html>
