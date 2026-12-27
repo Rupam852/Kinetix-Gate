@@ -55,6 +55,7 @@ export const routingPolicies = sqliteTable("routing_policies", {
     .$type<string[]>()
     .notNull()
     .default(["cloudflare", "gemini", "openrouter", "grok"]),
+  fallbackNodes: text("fallback_nodes"),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" })
     .notNull()
     .default(sql`(unixepoch() * 1000)`),

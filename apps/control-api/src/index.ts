@@ -799,6 +799,7 @@ const updatePolicySchema = z.object({
   cooldownSeconds429: z.number().int().min(5).max(300).optional(),
   maxFailoverHops: z.number().int().min(1).max(5).optional(),
   timeoutMs: z.number().int().min(500).max(30000).optional(),
+  fallbackNodes: z.string().trim().max(500).optional(),
 });
 
 app.put("/api/policy", async (c) => {

@@ -218,8 +218,14 @@ app.post("/v1/chat/completions", async (c) => {
   }
 
   // Final fallback: load-balance & failover across multiple Render Router Engine URLs
-  const renderListRaw =
+  let renderListRaw =
     c.env.RENDER_FALLBACK_URLS || c.env.RENDER_FALLBACK_URL || "";
+  if (!renderListRaw && c.env.DB) {
+    const policyRow = await c.env.DB.prepare(
+      "SELECT fallback_nodes FROM routing_policies WHERE id = 'default' LIMIT 1"
+    ).first<{ fallback_nodes: string | null }>();
+    renderListRaw = policyRow?.fallback_nodes ?? "";
+  }
   const renderUrls = renderListRaw
     .split(",")
     .map((u) => u.trim().replace(/\/$/, ""))
