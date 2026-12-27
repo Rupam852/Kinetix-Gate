@@ -90,6 +90,7 @@ export default function LandingPage() {
   const [showSupportModal, setShowSupportModal] = useState(false);
   const [copiedSupport, setCopiedSupport] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   const supportEmail =
     process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "rupambairagya08@gmail.com";
@@ -104,6 +105,13 @@ export default function LandingPage() {
 
   useEffect(() => {
     setHasSession(Boolean(localStorage.getItem("kinetix_session")));
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("auth_error") === "access_denied") {
+      setAuthError(
+        "Access denied: this instance is restricted to authorized owner accounts only."
+      );
+      window.history.replaceState({}, "", "/");
+    }
   }, []);
 
   const githubLoginUrl = CONTROL_API_URL
@@ -225,6 +233,18 @@ export default function LandingPage() {
               <span>Continue with Google</span>
             </a>
           </div>
+
+          {authError && (
+            <div className="mx-auto mt-4 max-w-md rounded-xl border border-rose-500/30 bg-rose-500/10 px-4 py-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+              {authError}
+            </div>
+          )}
+
+          <p className="mx-auto mt-3.5 max-w-lg font-mono text-[11px] text-slate-500 dark:text-slate-400">
+            Note: This live instance is for private owner use only — public
+            logins are disabled. Developers can clone or fork the open-source
+            repo to self-host their own gateway.
+          </p>
 
           {/* Supported Providers Strip */}
           <div className="mt-12">
@@ -503,8 +523,8 @@ export default function LandingPage() {
               </button>
             </div>
             <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-400">
-              Continue with GitHub or Google. Accounts with the same email are
-              automatically linked.
+              Private instance: only authorized owner emails can sign in.
+              Self-host via GitHub to run your own gateway.
             </p>
 
             <div className="mt-5 space-y-3">

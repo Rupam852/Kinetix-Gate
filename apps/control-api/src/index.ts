@@ -23,6 +23,16 @@ const FRONTEND_URL = (
   process.env.FRONTEND_URL ?? "https://kinetix-gate.pages.dev"
 ).replace(/\/$/, "");
 
+function isEmailAllowed(email: string): boolean {
+  const raw = process.env.ALLOWED_EMAILS ?? "";
+  const list = raw
+    .split(",")
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (list.length === 0) return true;
+  return list.includes(email.toLowerCase());
+}
+
 function getDb() {
   const accountId = process.env.CF_ACCOUNT_ID ?? "";
   const databaseId = process.env.CF_D1_DATABASE_ID ?? "";
@@ -153,6 +163,9 @@ app.get("/auth/github/callback", async (c) => {
     } catch {}
   }
   email = (email ?? `${ghUser.login}@users.noreply.github.com`).toLowerCase();
+  if (!isEmailAllowed(email)) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=access_denied`);
+  }
 
   const db = getDb();
   const providerUserId = String(ghUser.id);
@@ -243,6 +256,9 @@ app.get("/auth/google/callback", async (c) => {
   };
 
   const email = gUser.email.toLowerCase();
+  if (!isEmailAllowed(email)) {
+    return c.redirect(`${FRONTEND_URL}/?auth_error=access_denied`);
+  }
   const db = getDb();
   const existingByProvider = await db
     .select()
@@ -286,6 +302,19 @@ app.get("/auth/me", async (c) => {
   const payload = await verifySessionToken(token);
   if (!payload) return c.json({ error: "Unauthorized" }, 401);
   return c.json({ user: payload });
+});
+
+app.use("/api/*", async (c, next) => {
+  if (!process.env.ALLOWED_EMAILS) {
+    return next();
+  }
+  const auth = c.req.header("authorization") ?? "";
+  const token = auth.replace(/^Bearer\s+/i, "") || c.req.query("token") || "";
+  const payload = await verifySessionToken(token);
+  if (!payload || typeof payload.email !== "string" || !isEmailAllowed(payload.email)) {
+    return c.json({ error: "Unauthorized" }, 401);
+  }
+  return next();
 });
 
 app.get("/api/overview", async (c) => {

@@ -125,7 +125,9 @@ export default function DashboardPage() {
     if (!CONTROL_API_URL) return;
     let active = true;
 
-    fetch(`${CONTROL_API_URL}/api/overview`)
+    fetch(`${CONTROL_API_URL}/api/overview`, {
+      headers: { Authorization: `Bearer ${storedToken}` },
+    })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;
@@ -145,7 +147,9 @@ export default function DashboardPage() {
       })
       .catch(() => setIsLiveApi(false));
 
-    const sse = new EventSource(`${CONTROL_API_URL}/api/logs/stream`);
+    const sse = new EventSource(
+      `${CONTROL_API_URL}/api/logs/stream?token=${encodeURIComponent(storedToken)}`
+    );
     sse.addEventListener("logs", (ev) => {
       try {
         const incoming = (JSON.parse(ev.data) as RawLogRow[]).map(mapLog);
@@ -204,10 +208,14 @@ export default function DashboardPage() {
   const handleStrategyChange = async (next: RoutingStrategy) => {
     setStrategy(next);
     if (!CONTROL_API_URL) return;
+    const token = localStorage.getItem("kinetix_session") ?? "";
     try {
       await fetch(`${CONTROL_API_URL}/api/policy`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({ strategy: next }),
       });
     } catch {}
@@ -216,8 +224,12 @@ export default function DashboardPage() {
   const handleDeleteKey = async (id: string) => {
     setKeys((prev) => prev.filter((k) => k.id !== id));
     if (!CONTROL_API_URL) return;
+    const token = localStorage.getItem("kinetix_session") ?? "";
     try {
-      await fetch(`${CONTROL_API_URL}/api/keys/${id}`, { method: "DELETE" });
+      await fetch(`${CONTROL_API_URL}/api/keys/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
     } catch {}
   };
 
@@ -229,10 +241,14 @@ export default function DashboardPage() {
     }
     setSavingKey(true);
     setFormError(null);
+    const token = localStorage.getItem("kinetix_session") ?? "";
     try {
       const res = await fetch(`${CONTROL_API_URL}/api/keys`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify({
           providerId: newKeyProvider,
           label: newKeyLabel.trim(),
