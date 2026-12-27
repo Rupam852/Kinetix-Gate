@@ -99,7 +99,7 @@ export function CommandCenterView({
     {
       label: "AUTO-FAILOVERS",
       value: String(failovers),
-      delta: "429 / 5xx automatic hops",
+      delta: "Automatic backup key switches",
       stateLabel: failovers > 0 ? "RECOVERED" : "0 ERRORS",
       stateTone:
         failovers > 0
