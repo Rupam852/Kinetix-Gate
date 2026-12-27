@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
-  Cpu,
   Gauge,
   GitBranch,
   KeyRound,
@@ -21,53 +20,53 @@ import { AmbientBackground } from "@/components/AmbientBackground";
 const CONTROL_API_URL = process.env.NEXT_PUBLIC_CONTROL_API_URL ?? "";
 
 const METRICS = [
-  { label: "EDGE ROUTING OVERHEAD", value: "< 5 ms" },
-  { label: "SUPPORTED PROVIDERS", value: "5+" },
-  { label: "KEY VAULT ENCRYPTION", value: "AES-256" },
-  { label: "FAILOVER RECOVERY", value: "429 / 5xx" },
+  { label: "ROUTING OVERHEAD", value: "< 5 ms" },
+  { label: "UPTIME SLA TARGET", value: "99.99%" },
+  { label: "KEY VAULT SECURITY", value: "AES-256" },
+  { label: "FAILOVER RECOVERY", value: "Instant" },
 ];
 
 const FEATURES = [
   {
     icon: Layers,
-    tag: "UNIFIED API",
-    title: "Single OpenAI-Compatible Endpoint",
-    desc: "Route Cloudflare Workers AI, Google Gemini, Grok (xAI), OpenRouter, and custom endpoints behind one standardized /v1/chat/completions interface.",
+    tag: "UNIFIED ENDPOINT",
+    title: "One API for Every Major LLM",
+    desc: "Connect Cloudflare Workers AI, Google Gemini, Grok (xAI), OpenRouter, and custom models behind a single OpenAI-compatible endpoint without rewriting client code.",
     wide: true,
   },
   {
     icon: KeyRound,
-    tag: "MULTI-KEY POOL",
+    tag: "MULTI-KEY POOLS",
     title: "Multiply Rate-Limit Headroom",
-    desc: "Attach multiple encrypted keys per provider, isolate PROD/STAGING environments, and track per-key RPM health.",
+    desc: "Attach multiple API keys per provider, isolate production and staging traffic, and monitor per-key health in real time.",
     wide: false,
   },
   {
     icon: GitBranch,
-    tag: "LOAD BALANCING",
-    title: "Dynamic Traffic Distribution",
-    desc: "Switch between Speed & Availability, Least-Loaded, Weighted, and Round-Robin strategies in real time.",
+    tag: "SMART BALANCING",
+    title: "Dynamic Load Distribution",
+    desc: "Route traffic intelligently using speed-based, least-loaded, weighted, or round-robin strategies.",
     wide: false,
   },
   {
     icon: ShieldCheck,
-    tag: "ZERO DOWNTIME",
-    title: "Instant Failover & Circuit Breakers",
-    desc: "Automatically detect HTTP 429 rate limits, 5xx outages, or slow timeouts and reroute to the next healthy key or fallback Render node.",
+    tag: "HIGH AVAILABILITY",
+    title: "Automatic Failover & Zero Dropped Requests",
+    desc: "Instantly detect HTTP 429 rate limits, 5xx outages, or slow timeouts and reroute requests to the next healthy key or fallback provider.",
     wide: true,
   },
   {
     icon: Gauge,
-    tag: "LATENCY PROBES",
-    title: "Speed & Availability Scoring",
-    desc: "Edge Cron probes continuously measure upstream TTFB in Redis so every request hits the fastest healthy provider.",
+    tag: "SPEED ROUTING",
+    title: "Real-Time Latency Optimization",
+    desc: "Continuous health and speed scoring ensures every request lands on the fastest healthy model endpoint.",
     wide: false,
   },
   {
     icon: Activity,
-    tag: "OBSERVABILITY",
-    title: "Live Telemetry & Cost Stream",
-    desc: "Non-blocking Queue logging to Cloudflare D1 with real-time SSE streaming of masked keys, failover hops, tokens, and cost.",
+    tag: "LIVE OBSERVABILITY",
+    title: "Real-Time Logs & Cost Insights",
+    desc: "Stream live request activity with masked keys, response latency, failover hops, token usage, and cost estimates.",
     wide: false,
   },
 ];
@@ -107,7 +106,7 @@ export default function LandingPage() {
                 Kinetix Gate
               </span>
               <span className="hidden rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300 sm:inline-block">
-                OPEN SOURCE
+                AI GATEWAY
               </span>
             </div>
           </div>
@@ -135,13 +134,13 @@ export default function LandingPage() {
               href="#features"
               className="hidden px-2 py-1 text-xs font-medium text-slate-300 hover:text-slate-50 sm:inline-block"
             >
-              Features
+              Capabilities
             </a>
             <a
               href="#how-it-works"
               className="hidden px-2 py-1 text-xs font-medium text-slate-300 hover:text-slate-50 sm:inline-block"
             >
-              Workflow
+              How It Works
             </a>
 
             {hasSession ? (
@@ -168,7 +167,7 @@ export default function LandingPage() {
         <section className="mx-auto max-w-4xl pt-16 pb-12 text-center sm:pt-20">
           <div className="mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-1 font-mono text-[11px] font-medium text-emerald-300">
             <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-400" />
-            <span>Edge Gateway • Dual Redis • Cloudflare D1 • Multi-Render</span>
+            <span>Predictable Latency • Multi-Key Pooling • Auto-Failover</span>
           </div>
 
           <h1 className="mt-6 font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] tracking-tight text-slate-50 sm:text-6xl">
@@ -179,9 +178,9 @@ export default function LandingPage() {
           </h1>
 
           <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
-            Aggregate Cloudflare Workers AI, Google Gemini, Grok (xAI), and
-            OpenRouter behind a single OpenAI-compatible API with multi-key
-            pooling and instant 429/5xx failover.
+            Unify multiple LLM providers behind a single OpenAI-compatible
+            endpoint. Eliminate 429 rate-limit bottlenecks, accelerate response
+            times, and keep production AI apps online 24/7.
           </p>
 
           {/* OAuth Login Buttons */}
@@ -234,59 +233,59 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* Visual Routing Architecture Showcase */}
+        {/* Performance & Routing Flow Showcase */}
         <section className="mx-auto max-w-5xl pb-12">
           <div className="rounded-2xl border border-slate-800/90 bg-[#0D111C]/85 p-6 shadow-2xl backdrop-blur-xl">
             <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-3">
               {/* Step 1: Client */}
               <div className="rounded-xl border border-slate-800 bg-[#131928]/80 p-4">
                 <div className="font-mono text-[10px] font-bold tracking-wider text-slate-500">
-                  01 CLIENT REQUEST
+                  01 UNIFIED REQUEST
                 </div>
                 <div className="mt-1.5 font-mono text-xs font-semibold text-slate-100">
                   POST /v1/chat/completions
                 </div>
                 <div className="mt-1 text-xs text-slate-400">
-                  Standard OpenAI SDK payload
+                  Drop-in OpenAI-compatible SDK support
                 </div>
               </div>
 
-              {/* Step 2: Kinetix Edge Router */}
+              {/* Step 2: Kinetix Smart Router */}
               <div className="rounded-xl border border-sky-400/40 bg-sky-400/10 p-4 shadow-[0_0_24px_rgba(56,189,248,0.12)]">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-[10px] font-bold tracking-wider text-sky-300">
-                    02 KINETIX GATEWAY
+                    02 KINETIX SMART ROUTER
                   </span>
                   <Zap className="h-3.5 w-3.5 text-sky-400" />
                 </div>
                 <div className="mt-1.5 text-xs font-semibold text-slate-50">
-                  Redis Latency + 429 Cooldown Check
+                  Sub-5ms Speed &amp; Health Selection
                 </div>
                 <div className="mt-1 font-mono text-[11px] text-sky-300">
-                  Auto-failover on 429 / 5xx / timeout
+                  Instant failover on 429 / 5xx / timeout
                 </div>
               </div>
 
               {/* Step 3: Provider Pool */}
               <div className="space-y-1.5 rounded-xl border border-slate-800 bg-[#131928]/80 p-3.5 font-mono text-[11px]">
                 <div className="flex items-center justify-between text-emerald-400">
-                  <span>Cloudflare AI</span>
-                  <span>FASTEST</span>
+                  <span>Fastest Healthy Model</span>
+                  <span>~84 ms</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-300">
-                  <span>Google Gemini</span>
-                  <span className="text-emerald-400">HEALTHY</span>
+                  <span>Multi-Key Headroom</span>
+                  <span className="text-emerald-400">POOLED</span>
                 </div>
                 <div className="flex items-center justify-between text-slate-300">
-                  <span>Grok (xAI) / OpenRouter</span>
-                  <span className="text-sky-400">POOL</span>
+                  <span>Fallback Protection</span>
+                  <span className="text-sky-400">ACTIVE</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Metrics Strip */}
+        {/* Performance Metrics Strip */}
         <section className="mx-auto grid max-w-5xl grid-cols-2 gap-3 pb-16 sm:grid-cols-4">
           {METRICS.map((m) => (
             <div
@@ -307,11 +306,11 @@ export default function LandingPage() {
         <section id="features" className="py-10">
           <div className="mb-8 text-center">
             <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-50 sm:text-3xl">
-              Engineered for High-Availability AI Apps
+              Built for Production AI Performance
             </h2>
             <p className="mt-2 text-sm text-slate-400">
-              Every primitive you need to eliminate rate limits and provider
-              outages.
+              Every capability you need to eliminate rate limits, cut latency,
+              and prevent outages.
             </p>
           </div>
 
@@ -349,7 +348,7 @@ export default function LandingPage() {
         <section id="how-it-works" className="py-12">
           <div className="rounded-2xl border border-slate-800/80 bg-[#0D111C]/80 p-6 backdrop-blur-md sm:p-8">
             <div className="flex items-center gap-2.5">
-              <Cpu className="h-5 w-5 text-sky-400" />
+              <Zap className="h-5 w-5 text-sky-400" />
               <h2 className="font-[family-name:var(--font-display)] text-xl font-bold text-slate-50">
                 How Kinetix Gate Works
               </h2>
@@ -361,11 +360,11 @@ export default function LandingPage() {
                   STEP 01
                 </div>
                 <div className="mt-1 text-sm font-semibold text-slate-100">
-                  Sign In &amp; Add Key Pools
+                  Sign In &amp; Pool Your Keys
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
-                  Authenticate with GitHub or Google and store multiple provider
-                  keys encrypted with AES-256-GCM.
+                  Add multiple API keys per AI provider with encrypted storage
+                  and per-key health monitoring.
                 </p>
               </div>
               <div className="rounded-xl border border-slate-800 bg-[#131928]/70 p-4">
@@ -373,11 +372,11 @@ export default function LandingPage() {
                   STEP 02
                 </div>
                 <div className="mt-1 text-sm font-semibold text-slate-100">
-                  Configure Routing Policy
+                  Pick Your Routing Strategy
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
-                  Pick Speed &amp; Availability, Least-Loaded, or Weighted
-                  balancing with automatic 429 cooldowns.
+                  Balance traffic by fastest latency, least load, or weighted
+                  priority with automatic 429 recovery.
                 </p>
               </div>
               <div className="rounded-xl border border-slate-800 bg-[#131928]/70 p-4">
@@ -385,11 +384,11 @@ export default function LandingPage() {
                   STEP 03
                 </div>
                 <div className="mt-1 text-sm font-semibold text-slate-100">
-                  Stream &amp; Monitor Live
+                  Monitor Live Performance
                 </div>
                 <p className="mt-1 text-xs text-slate-400">
-                  Send OpenAI-compatible requests to your Edge Gateway and watch
-                  live failover hops &amp; cost telemetry.
+                  Track real-time latency, failover hops, token usage, and
+                  estimated spend from one console.
                 </p>
               </div>
             </div>
@@ -398,7 +397,7 @@ export default function LandingPage() {
 
         {/* Footer */}
         <footer className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-slate-800/70 pt-6 text-xs text-slate-500">
-          <span>© 2026 Kinetix Gate • Open-Source AI API Router</span>
+          <span>© 2026 Kinetix Gate • AI API Router &amp; Gateway</span>
           <div className="flex items-center gap-5">
             <Link href="/privacy" className="hover:text-slate-300">
               Privacy Policy
