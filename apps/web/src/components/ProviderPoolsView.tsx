@@ -57,13 +57,14 @@ export function ProviderPoolsView({
       </div>
 
       {visibleKeys.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-slate-800 bg-[#0D111C]/60 p-10 text-center">
-          <KeyRound className="mx-auto h-6 w-6 text-slate-600" />
-          <div className="mt-2 text-sm font-medium text-slate-300">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white/85 p-10 text-center backdrop-blur-md dark:border-slate-800 dark:bg-[#0D111C]/60">
+          <KeyRound className="mx-auto h-6 w-6 text-slate-400 dark:text-slate-600" />
+          <div className="mt-2 text-sm font-semibold text-slate-800 dark:text-slate-300">
             No API keys in this pool yet
           </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Click &ldquo;+ Add Provider Key&rdquo; in the top bar to encrypt and store a key in your D1 Vault.
+          <div className="mt-1 text-xs text-slate-600 dark:text-slate-500">
+            Click &ldquo;+ Add Provider Key&rdquo; in the top bar to encrypt
+            and store a key in your Vault.
           </div>
         </div>
       ) : (
@@ -77,18 +78,18 @@ export function ProviderPoolsView({
             return (
               <div
                 key={k.id}
-                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-800/80 bg-[#0D111C]/80 p-4 backdrop-blur-md transition-colors hover:border-slate-700/80 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200/90 bg-white/85 p-4 backdrop-blur-md transition-colors hover:border-slate-300 dark:border-slate-800/80 dark:bg-[#0D111C]/80 dark:hover:border-slate-700/80 sm:flex-row sm:items-center"
               >
                 <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-800 bg-[#141A29]">
-                    <KeyRound className="h-4 w-4 text-sky-400" />
+                  <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-[#141A29]">
+                    <KeyRound className="h-4 w-4 text-sky-600 dark:text-sky-400" />
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-[13px] font-semibold text-slate-100">
+                      <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-100">
                         {k.label}
                       </span>
-                      <span className="rounded bg-slate-800/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-300">
+                      <span className="rounded bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-700 dark:bg-slate-800/90 dark:text-slate-300">
                         {k.environment}
                       </span>
                     </div>
@@ -100,17 +101,17 @@ export function ProviderPoolsView({
 
                 <div className="flex flex-wrap items-center gap-4">
                   <div className="w-40">
-                    <div className="flex justify-between font-mono text-[11px] text-slate-400">
+                    <div className="flex justify-between font-mono text-[11px] text-slate-600 dark:text-slate-400">
                       <span>
                         {(k.rpmUsed ?? 0).toLocaleString()} /{" "}
                         {k.rpmLimit.toLocaleString()} RPM
                       </span>
                       <span>{pct}%</span>
                     </div>
-                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
+                    <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
                       <div
                         className={`h-full rounded-full ${
-                          isCooldown ? "bg-amber-400" : "bg-sky-400"
+                          isCooldown ? "bg-amber-500" : "bg-sky-500 dark:bg-sky-400"
                         }`}
                         style={{ width: `${pct}%` }}
                       />
@@ -120,8 +121,8 @@ export function ProviderPoolsView({
                   <span
                     className={`rounded-full px-2.5 py-1 font-mono text-[10px] font-bold tracking-wider ${
                       isCooldown
-                        ? "bg-amber-500/15 text-amber-400"
-                        : "bg-emerald-500/15 text-emerald-400"
+                        ? "bg-amber-500/15 text-amber-700 dark:text-amber-400"
+                        : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400"
                     }`}
                   >
                     {isCooldown
@@ -133,7 +134,7 @@ export function ProviderPoolsView({
                     type="button"
                     onClick={() => onDeleteKey(k.id)}
                     aria-label={`Delete ${k.label}`}
-                    className="rounded-lg border border-slate-800 p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-400"
+                    className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-800 dark:hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

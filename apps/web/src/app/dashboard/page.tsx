@@ -510,22 +510,22 @@ export default function DashboardPage() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="add-key-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/70"
         >
           <form
             onSubmit={handleAddKey}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-800 bg-[#0D111C] p-6 shadow-2xl"
+            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0D111C]"
           >
             <h2
               id="add-key-title"
-              className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-50"
+              className="font-[family-name:var(--font-display)] text-lg font-bold text-slate-900 dark:text-slate-50"
             >
               Add Provider API Key
             </h2>
             <div>
               <label
                 htmlFor="key-provider"
-                className="block font-mono text-[11px] text-slate-400"
+                className="block font-mono text-[11px] text-slate-600 dark:text-slate-400"
               >
                 Provider
               </label>
@@ -535,7 +535,7 @@ export default function DashboardPage() {
                 onChange={(e) =>
                   setNewKeyProvider(e.target.value as ProviderId)
                 }
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 text-xs text-slate-100"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100"
               >
                 <option value="gemini">Google Gemini</option>
                 <option value="cloudflare">Cloudflare Workers AI</option>
@@ -547,7 +547,7 @@ export default function DashboardPage() {
             <div>
               <label
                 htmlFor="key-label"
-                className="block font-mono text-[11px] text-slate-400"
+                className="block font-mono text-[11px] text-slate-600 dark:text-slate-400"
               >
                 Key Label
               </label>
@@ -557,14 +557,14 @@ export default function DashboardPage() {
                 placeholder="e.g. prod-gemini-primary-01"
                 value={newKeyLabel}
                 onChange={(e) => setNewKeyLabel(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100 dark:focus:border-sky-400"
                 required
               />
             </div>
             <div>
               <label
                 htmlFor="key-secret"
-                className="block font-mono text-[11px] text-slate-400"
+                className="block font-mono text-[11px] text-slate-600 dark:text-slate-400"
               >
                 API Key (Encrypted via AES-256-GCM)
               </label>
@@ -574,12 +574,12 @@ export default function DashboardPage() {
                 placeholder="Paste provider API key"
                 value={newKeySecret}
                 onChange={(e) => setNewKeySecret(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#141A29] px-3 py-2 font-mono text-xs text-slate-100 focus:border-sky-400 focus:outline-none"
+                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100 dark:focus:border-sky-400"
                 required
               />
             </div>
             {formError && (
-              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">
                 {formError}
               </div>
             )}
@@ -587,14 +587,14 @@ export default function DashboardPage() {
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="rounded-lg border border-slate-800 px-3.5 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800/60"
+                className="rounded-xl border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingKey}
-                className="rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-300 disabled:opacity-60"
+                className="rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-500 disabled:opacity-60 dark:bg-sky-400 dark:text-slate-950 dark:hover:bg-sky-300"
               >
                 {savingKey ? "Encrypting..." : "Save to Vault"}
               </button>
