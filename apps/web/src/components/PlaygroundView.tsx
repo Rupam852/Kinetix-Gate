@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Play, Terminal } from "lucide-react";
+import { Eye, EyeOff, Play, Terminal } from "lucide-react";
 import { CustomSelect } from "@/components/CustomSelect";
 
 interface PlaygroundViewProps {
@@ -12,6 +12,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
   const [model, setModel] = useState("auto/fastest");
   const [customModel, setCustomModel] = useState("");
   const [virtualKey, setVirtualKey] = useState("");
+  const [showVirtualKey, setShowVirtualKey] = useState(false);
   const [prompt, setPrompt] = useState(
     "Hello from Kinetix Gate! Reply in one short sentence."
   );
@@ -133,14 +134,28 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
             >
               App Virtual Key (Bearer kg_...)
             </label>
-            <input
-              id="pg-vkey"
-              type="password"
-              placeholder="kg_... (generate in App API Keys)"
-              value={virtualKey}
-              onChange={(e) => setVirtualKey(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#131928] dark:text-slate-100 dark:focus:border-sky-400"
-            />
+            <div className="relative mt-1.5">
+              <input
+                id="pg-vkey"
+                type={showVirtualKey ? "text" : "password"}
+                placeholder="kg_... (generate in App API Keys)"
+                value={virtualKey}
+                onChange={(e) => setVirtualKey(e.target.value)}
+                className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-10 pl-3 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+              />
+              <button
+                type="button"
+                onClick={() => setShowVirtualKey((v) => !v)}
+                aria-label={showVirtualKey ? "Hide virtual key" : "Show virtual key"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+              >
+                {showVirtualKey ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </button>
+            </div>
           </div>
 
           <div>

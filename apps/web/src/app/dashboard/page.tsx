@@ -11,7 +11,7 @@ import type {
   VirtualKeyEntry,
 } from "@kinetix/shared";
 import QRCode from "qrcode";
-import { Check, Copy, Plus, X } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, Plus, X } from "lucide-react";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { CustomSelect } from "@/components/CustomSelect";
 import { PlaygroundView } from "@/components/PlaygroundView";
@@ -97,6 +97,8 @@ export default function DashboardPage() {
   const [editError, setEditError] = useState<string | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState("");
   const [newKeySecret, setNewKeySecret] = useState("");
+  const [showNewKeySecret, setShowNewKeySecret] = useState(false);
+  const [showEditRawKey, setShowEditRawKey] = useState(false);
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
   const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-2.5-pro");
   const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
@@ -878,15 +880,29 @@ export default function DashboardPage() {
               >
                 API Key (Encrypted via AES-256-GCM)
               </label>
-              <input
-                id="key-secret"
-                type="password"
-                placeholder="Paste provider API key"
-                value={newKeySecret}
-                onChange={(e) => setNewKeySecret(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100 dark:focus:border-sky-400"
-                required
-              />
+              <div className="relative mt-1">
+                <input
+                  id="key-secret"
+                  type={showNewKeySecret ? "text" : "password"}
+                  placeholder="Paste provider API key"
+                  value={newKeySecret}
+                  onChange={(e) => setNewKeySecret(e.target.value)}
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-10 pl-3 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewKeySecret((v) => !v)}
+                  aria-label={showNewKeySecret ? "Hide API key" : "Show API key"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  {showNewKeySecret ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
             {formError && (
               <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-600 dark:text-rose-300">
@@ -965,14 +981,28 @@ export default function DashboardPage() {
               >
                 Replace API Key (leave blank to keep {editingKey.maskedKey})
               </label>
-              <input
-                id="edit-key-secret"
-                type="password"
-                value={editRawKey}
-                onChange={(e) => setEditRawKey(e.target.value)}
-                placeholder="Enter new API key (optional)"
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
-              />
+              <div className="relative mt-1">
+                <input
+                  id="edit-key-secret"
+                  type={showEditRawKey ? "text" : "password"}
+                  value={editRawKey}
+                  onChange={(e) => setEditRawKey(e.target.value)}
+                  placeholder="Enter new API key (optional)"
+                  className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-10 pl-3 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowEditRawKey((v) => !v)}
+                  aria-label={showEditRawKey ? "Hide API key" : "Show API key"}
+                  className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                >
+                  {showEditRawKey ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
