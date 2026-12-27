@@ -78,6 +78,7 @@ export default function DashboardPage() {
   const [logs, setLogs] = useState<ActivityLogEntry[]>([]);
   const [isLiveApi, setIsLiveApi] = useState(false);
   const [user, setUser] = useState<SessionUser | null>(null);
+  const [authChecking, setAuthChecking] = useState(true);
   const [showAddModal, setShowAddModal] = useState(false);
   const [newKeyLabel, setNewKeyLabel] = useState("");
   const [newKeySecret, setNewKeySecret] = useState("");
@@ -95,15 +96,30 @@ export default function DashboardPage() {
     }
 
     const storedToken = localStorage.getItem("kinetix_session");
-    if (storedToken && CONTROL_API_URL) {
+    if (!storedToken) {
+      window.location.replace("/");
+      return;
+    }
+
+    if (CONTROL_API_URL) {
       fetch(`${CONTROL_API_URL}/auth/me`, {
         headers: { Authorization: `Bearer ${storedToken}` },
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data?.user) setUser(data.user);
+          if (data?.user) {
+            setUser(data.user);
+            setAuthChecking(false);
+          } else {
+            localStorage.removeItem("kinetix_session");
+            window.location.replace("/");
+          }
         })
-        .catch(() => {});
+        .catch(() => {
+          window.location.replace("/");
+        });
+    } else {
+      setAuthChecking(false);
     }
 
     if (!CONTROL_API_URL) return;
@@ -246,7 +262,19 @@ export default function DashboardPage() {
   const signOut = () => {
     localStorage.removeItem("kinetix_session");
     setUser(null);
+    window.location.replace("/");
   };
+
+  if (authChecking) {
+    return (
+      <div className="relative flex min-h-screen w-full items-center justify-center bg-[#07090E] text-slate-300">
+        <AmbientBackground />
+        <div className="relative z-10 font-mono text-xs text-sky-400">
+          Verifying session...
+        </div>
+      </div>
+    );
+  }
 
   const pageMeta: Record<NavTab, { title: string; subtitle: string }> = {
     overview: {

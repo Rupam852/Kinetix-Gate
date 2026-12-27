@@ -13,7 +13,6 @@ import {
   Pause,
   Play,
   ShieldCheck,
-  Zap,
 } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 
@@ -56,13 +55,18 @@ const FEATURES = [
 
 export default function LandingPage() {
   const [motionPaused, setMotionPaused] = useState(false);
+  const [hasSession, setHasSession] = useState(false);
+
+  React.useEffect(() => {
+    setHasSession(Boolean(localStorage.getItem("kinetix_session")));
+  }, []);
 
   const githubLoginUrl = CONTROL_API_URL
     ? `${CONTROL_API_URL}/auth/github`
-    : "/dashboard";
+    : "#";
   const googleLoginUrl = CONTROL_API_URL
     ? `${CONTROL_API_URL}/auth/google`
-    : "/dashboard";
+    : "#";
 
   return (
     <div
@@ -120,13 +124,23 @@ export default function LandingPage() {
             >
               Architecture
             </a>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
-            >
-              <span>Open Console</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            {hasSession ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
+              >
+                <span>Open Dashboard</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            ) : (
+              <a
+                href="#login-actions"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
+              >
+                <span>Sign In</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </a>
+            )}
           </nav>
         </header>
 
@@ -151,8 +165,8 @@ export default function LandingPage() {
               limits, auto-recover from 429s, and stream live telemetry.
             </p>
 
-            {/* OAuth Login & Console CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
+            {/* OAuth Login CTAs */}
+            <div id="login-actions" className="flex flex-wrap items-center gap-3 pt-2">
               <a
                 href={githubLoginUrl}
                 className="inline-flex items-center gap-2.5 rounded-xl border border-slate-700 bg-[#121826] px-4 py-3 text-xs font-semibold text-slate-100 transition-colors hover:border-slate-500 hover:bg-[#182033]"
@@ -175,14 +189,6 @@ export default function LandingPage() {
                 </svg>
                 <span>Continue with Google</span>
               </a>
-
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center gap-2 rounded-xl bg-sky-400 px-5 py-3 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)] transition-colors hover:bg-sky-300"
-              >
-                <Zap className="h-4 w-4" />
-                <span>Launch Console</span>
-              </Link>
             </div>
           </div>
 
@@ -267,13 +273,13 @@ const res = await client.chat.completions.create({
                 </p>
               </div>
             </div>
-            <Link
-              href="/dashboard"
+            <a
+              href="#login-actions"
               className="inline-flex items-center gap-1.5 rounded-lg border border-sky-400/40 bg-sky-400/10 px-4 py-2 font-mono text-xs font-semibold text-sky-300 hover:bg-sky-400/20"
             >
-              <span>Inspect Live Mesh</span>
+              <span>Sign In to Access</span>
               <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+            </a>
           </div>
         </section>
 
