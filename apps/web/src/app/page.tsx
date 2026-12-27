@@ -136,24 +136,39 @@ export default function LandingPage() {
           </div>
 
           <nav className="flex shrink-0 items-center gap-1.5 sm:gap-3">
-            <a
-              href="#features"
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("features")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               Features
-            </a>
-            <a
-              href="#how-it-works"
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("how-it-works")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               How It Works
-            </a>
-            <a
-              href="#faq"
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("faq")
+                  ?.scrollIntoView({ behavior: "smooth" })
+              }
               className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               FAQ
-            </a>
+            </button>
 
             <a
               href={process.env.NEXT_PUBLIC_GITHUB_PROFILE_URL ?? "https://github.com/Rupam852"}
@@ -365,24 +380,39 @@ export default function LandingPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs font-medium text-slate-600 dark:text-slate-400">
-              <a
-                href="#features"
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("features")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="rounded-lg px-2 py-1 hover:text-slate-900 dark:hover:text-slate-100"
               >
                 Features
-              </a>
-              <a
-                href="#how-it-works"
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("how-it-works")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="rounded-lg px-2 py-1 hover:text-slate-900 dark:hover:text-slate-100"
               >
                 How It Works
-              </a>
-              <a
-                href="#faq"
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  document
+                    .getElementById("faq")
+                    ?.scrollIntoView({ behavior: "smooth" })
+                }
                 className="rounded-lg px-2 py-1 hover:text-slate-900 dark:hover:text-slate-100"
               >
                 FAQ
-              </a>
+              </button>
               <Link
                 href="/privacy"
                 className="rounded-lg px-2 py-1 hover:text-slate-900 dark:hover:text-slate-100"
