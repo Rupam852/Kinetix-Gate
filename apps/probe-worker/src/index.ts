@@ -20,7 +20,7 @@ export default {
           const latencyMs = Date.now() - start;
           if (env.UPSTASH_REDIS_REST_URL && env.UPSTASH_REDIS_REST_TOKEN) {
             await fetch(
-              `${env.UPSTASH_REDIS_REST_URL}/setex/probe:latency:${target.id}/120/${latencyMs}`,
+              `${env.UPSTASH_REDIS_REST_URL}/setex/probe:latency:${target.id}/360/${latencyMs}`,
               {
                 method: "POST",
                 headers: {
