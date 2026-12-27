@@ -10,8 +10,6 @@ import {
   KeyRound,
   Layers,
   Lock,
-  Pause,
-  Play,
   ShieldCheck,
   Zap,
 } from "lucide-react";
@@ -72,7 +70,6 @@ const FEATURES = [
 ];
 
 export default function LandingPage() {
-  const [motionPaused, setMotionPaused] = useState(false);
   const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
@@ -87,22 +84,18 @@ export default function LandingPage() {
     : "#";
 
   return (
-    <div
-      className={`relative min-h-screen w-full ${
-        motionPaused ? "motion-paused" : ""
-      }`}
-    >
+    <div className="relative min-h-screen w-full">
       <AmbientBackground />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-5 py-6 sm:px-8">
-        {/* Top Navigation */}
-        <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-800/80 bg-[#0B0F1A]/75 px-5 py-3.5 backdrop-blur-xl">
+      <div className="relative z-10 mx-auto max-w-6xl px-5 py-4 sm:px-8">
+        {/* Sticky Floating Pill Navbar */}
+        <header className="sticky top-4 z-50 mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 rounded-full border border-slate-700/60 bg-[#0B0F1A]/80 px-5 py-2.5 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)] backdrop-blur-xl">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-sky-400/40 bg-sky-400/10 shadow-[0_0_20px_rgba(56,189,248,0.18)]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-sky-400/40 bg-sky-400/10 shadow-[0_0_20px_rgba(56,189,248,0.18)]">
               <KeyRound className="h-4 w-4 text-sky-400" />
             </div>
-            <div className="flex items-center gap-2.5">
-              <span className="font-[family-name:var(--font-display)] text-base font-bold tracking-tight text-slate-50">
+            <div className="flex items-center gap-2">
+              <span className="font-[family-name:var(--font-display)] text-sm font-bold tracking-tight text-slate-50 sm:text-base">
                 Kinetix Gate
               </span>
               <span className="hidden rounded-full border border-sky-400/30 bg-sky-400/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-sky-300 sm:inline-block">
@@ -111,34 +104,16 @@ export default function LandingPage() {
             </div>
           </div>
 
-          <nav className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMotionPaused((p) => !p)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-800 bg-[#0D111C]/90 px-3 py-1.5 font-mono text-[11px] text-slate-300 hover:border-slate-700"
-            >
-              {motionPaused ? (
-                <>
-                  <Play className="h-3 w-3 text-sky-400" />
-                  <span>Play</span>
-                </>
-              ) : (
-                <>
-                  <Pause className="h-3 w-3 text-slate-400" />
-                  <span>Pause</span>
-                </>
-              )}
-            </button>
-
+          <nav className="flex items-center gap-2 sm:gap-4">
             <a
               href="#features"
-              className="hidden px-2 py-1 text-xs font-medium text-slate-300 hover:text-slate-50 sm:inline-block"
+              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-slate-50 sm:inline-block"
             >
               Capabilities
             </a>
             <a
               href="#how-it-works"
-              className="hidden px-2 py-1 text-xs font-medium text-slate-300 hover:text-slate-50 sm:inline-block"
+              className="hidden rounded-full px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-slate-50 sm:inline-block"
             >
               How It Works
             </a>
@@ -146,7 +121,7 @@ export default function LandingPage() {
             {hasSession ? (
               <Link
                 href="/dashboard"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)] transition-colors hover:bg-sky-300"
               >
                 <span>Open Dashboard</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -154,7 +129,7 @@ export default function LandingPage() {
             ) : (
               <a
                 href="#login-actions"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.25)] transition-colors hover:bg-sky-300"
+                className="inline-flex items-center gap-1.5 rounded-full bg-sky-400 px-4 py-2 text-xs font-semibold text-slate-950 shadow-[0_0_24px_rgba(56,189,248,0.28)] transition-colors hover:bg-sky-300"
               >
                 <Lock className="h-3.5 w-3.5" />
                 <span>Sign In</span>
