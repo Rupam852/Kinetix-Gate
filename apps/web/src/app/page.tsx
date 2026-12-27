@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Activity,
   ArrowRight,
+  ChevronDown,
   Gauge,
   GitBranch,
   KeyRound,
@@ -52,9 +53,37 @@ const SAAS_CARDS = [
   },
 ];
 
+const SUPPORTED_PROVIDERS = [
+  "Google Gemini",
+  "Cloudflare Workers AI",
+  "Grok (xAI)",
+  "OpenRouter",
+  "Custom OpenAI Endpoints",
+];
+
+const FAQS = [
+  {
+    q: "Do I need to rewrite my existing OpenAI SDK code?",
+    a: "No. Kinetix Gate exposes a drop-in OpenAI-compatible /v1/chat/completions endpoint. Simply point your baseURL to your gateway and keep your existing client code.",
+  },
+  {
+    q: "How are my provider API keys secured?",
+    a: "Every provider API key is encrypted at rest using AES-256-GCM before storage, and only masked previews (such as AIza••••9a4f) are ever shown in logs or dashboards.",
+  },
+  {
+    q: "What happens when a provider hits a 429 rate limit or 5xx error?",
+    a: "Kinetix Gate immediately places that key in a temporary cooldown, rotates to the next healthy key in your pool, or fails over to your fallback provider without dropping the request.",
+  },
+  {
+    q: "Can I attach multiple API keys for the same provider?",
+    a: "Yes. You can pool multiple keys per provider, assign custom weights, separate PROD and STAGING environments, and track per-key RPM headroom in real time.",
+  },
+];
+
 export default function LandingPage() {
   const [hasSession, setHasSession] = useState(false);
   const [showSignInModal, setShowSignInModal] = useState(false);
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   useEffect(() => {
     setHasSession(Boolean(localStorage.getItem("kinetix_session")));
@@ -100,6 +129,12 @@ export default function LandingPage() {
               className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
             >
               How It Works
+            </a>
+            <a
+              href="#faq"
+              className="hidden rounded-xl px-3 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-200/60 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-slate-50 sm:inline-block"
+            >
+              FAQ
             </a>
 
             <ThemeToggle />
@@ -166,6 +201,23 @@ export default function LandingPage() {
               </svg>
               <span>Continue with Google</span>
             </a>
+          </div>
+
+          {/* Supported Providers Strip */}
+          <div className="mt-12">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              Works seamlessly with leading AI providers
+            </div>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+              {SUPPORTED_PROVIDERS.map((name) => (
+                <span
+                  key={name}
+                  className="rounded-xl border border-slate-200/90 bg-white/80 px-3.5 py-2 text-xs font-medium text-slate-700 shadow-xs backdrop-blur-sm dark:border-slate-800/80 dark:bg-[#0D111C]/80 dark:text-slate-300"
+                >
+                  {name}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
@@ -252,6 +304,51 @@ export default function LandingPage() {
                 </p>
               </div>
             </div>
+          </div>
+        </section>
+
+        {/* FAQ Accordion */}
+        <section id="faq" className="mx-auto max-w-3xl py-12">
+          <div className="mb-8 text-center">
+            <h2 className="font-[family-name:var(--font-display)] text-2xl font-bold text-slate-900 dark:text-slate-50">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+              Quick answers on integration, security, and failover behavior.
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {FAQS.map((item, idx) => {
+              const isOpen = openFaq === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-2xl border border-slate-200/90 bg-white/85 backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0D111C]/85"
+                >
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaq(isOpen ? null : idx)}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left"
+                  >
+                    <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      {item.q}
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 shrink-0 text-slate-500 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-sky-600 dark:text-sky-400" : ""
+                      }`}
+                    />
+                  </button>
+                  {isOpen && (
+                    <div className="border-t border-slate-200/70 px-5 pt-3 pb-4 text-xs leading-relaxed text-slate-600 dark:border-slate-800/70 dark:text-slate-400">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         </section>
 
