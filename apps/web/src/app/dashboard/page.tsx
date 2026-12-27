@@ -506,34 +506,38 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2.5">
               <ThemeToggle />
 
-              <button
-                type="button"
-                onClick={copyEndpoint}
-                className="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0D111C]/90 dark:text-slate-200 dark:hover:border-slate-700"
-              >
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${
-                    isLiveApi ? "bg-emerald-500" : "bg-amber-500"
-                  }`}
-                />
-                <span className="truncate">
-                  {GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}
-                </span>
-                {copied ? (
-                  <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                )}
-              </button>
+              {(activeTab === "keys" || activeTab === "playground") && (
+                <button
+                  type="button"
+                  onClick={copyEndpoint}
+                  className="inline-flex max-w-full items-center gap-2 rounded-xl border border-slate-300/80 bg-white/85 px-3 py-2 font-mono text-xs text-slate-800 transition-colors hover:border-slate-400 dark:border-slate-800 dark:bg-[#0f172a]/90 dark:text-slate-200 dark:hover:border-slate-700"
+                >
+                  <span
+                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isLiveApi ? "bg-emerald-500" : "bg-amber-500"
+                    }`}
+                  />
+                  <span className="truncate">
+                    {GATEWAY_URL || "Set NEXT_PUBLIC_GATEWAY_URL"}
+                  </span>
+                  {copied ? (
+                    <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                  )}
+                </button>
+              )}
 
-              <button
-                type="button"
-                onClick={() => setShowAddModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition-colors hover:bg-indigo-500"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>Add Provider Key</span>
-              </button>
+              {activeTab === "pools" && (
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(true)}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-sm shadow-indigo-500/25 transition-colors hover:bg-indigo-500"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Provider Key</span>
+                </button>
+              )}
             </div>
           </header>
 
