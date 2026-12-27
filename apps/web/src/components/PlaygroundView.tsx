@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { Play, Terminal } from "lucide-react";
+import { CustomSelect } from "@/components/CustomSelect";
 
 interface PlaygroundViewProps {
   gatewayUrl: string;
@@ -68,24 +69,39 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
             >
               Target Model / Alias
             </label>
-            <select
+            <CustomSelect
               id="pg-model"
+              className="mt-1.5"
               value={model}
-              onChange={(e) => setModel(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-sky-500 focus:outline-none dark:border-slate-800 dark:bg-[#131928] dark:text-slate-100 dark:focus:border-sky-400"
-            >
-              <option value="auto/fastest">
-                auto/fastest (Speed &amp; Availability)
-              </option>
-              <option value="gemini-2.5-pro">gemini-2.5-pro</option>
-              <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">
-                llama-3.3-70b-fp8 (Cloudflare AI)
-              </option>
-              <option value="grok-3-fast">grok-3-fast (xAI)</option>
-              <option value="anthropic/claude-3.7-sonnet">
-                claude-3.7-sonnet (OpenRouter)
-              </option>
-            </select>
+              onChange={(val) => setModel(val)}
+              options={[
+                {
+                  value: "auto/fastest",
+                  label: "auto/fastest",
+                  hint: "Speed & Availability",
+                },
+                {
+                  value: "gemini-2.5-pro",
+                  label: "gemini-2.5-pro",
+                  hint: "Google Gemini",
+                },
+                {
+                  value: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+                  label: "llama-3.3-70b-fp8",
+                  hint: "Cloudflare Workers AI",
+                },
+                {
+                  value: "grok-3-fast",
+                  label: "grok-3-fast",
+                  hint: "xAI",
+                },
+                {
+                  value: "anthropic/claude-3.7-sonnet",
+                  label: "claude-3.7-sonnet",
+                  hint: "OpenRouter",
+                },
+              ]}
+            />
           </div>
 
           <div>

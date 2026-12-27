@@ -14,6 +14,7 @@ import QRCode from "qrcode";
 import { Check, Copy, Plus, X } from "lucide-react";
 import { AmbientBackground } from "@/components/AmbientBackground";
 import { CommandCenterView } from "@/components/CommandCenterView";
+import { CustomSelect } from "@/components/CustomSelect";
 import { PlaygroundView } from "@/components/PlaygroundView";
 import { ProviderPoolsView } from "@/components/ProviderPoolsView";
 import { RoutingPolicyView } from "@/components/RoutingPolicyView";
@@ -600,20 +601,19 @@ export default function DashboardPage() {
               >
                 Provider
               </label>
-              <select
+              <CustomSelect<ProviderId>
                 id="key-provider"
+                className="mt-1"
                 value={newKeyProvider}
-                onChange={(e) =>
-                  setNewKeyProvider(e.target.value as ProviderId)
-                }
-                className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 dark:border-slate-800 dark:bg-[#141A29] dark:text-slate-100"
-              >
-                <option value="gemini">Google Gemini</option>
-                <option value="cloudflare">Cloudflare Workers AI</option>
-                <option value="grok">Grok (xAI)</option>
-                <option value="openrouter">OpenRouter</option>
-                <option value="custom">Custom OpenAI-Compatible</option>
-              </select>
+                onChange={(val) => setNewKeyProvider(val)}
+                options={[
+                  { value: "gemini", label: "Google Gemini", hint: "gemini-2.5-pro" },
+                  { value: "cloudflare", label: "Cloudflare Workers AI", hint: "llama-3.3-70b" },
+                  { value: "grok", label: "Grok (xAI)", hint: "grok-3-fast" },
+                  { value: "openrouter", label: "OpenRouter", hint: "claude-3.7-sonnet" },
+                  { value: "custom", label: "Custom OpenAI-Compatible", hint: "gpt-4o-mini" },
+                ]}
+              />
             </div>
             <div>
               <label
