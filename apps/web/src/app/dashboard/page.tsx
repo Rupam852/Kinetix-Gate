@@ -36,6 +36,7 @@ interface SessionUser {
 interface RawProviderRow {
   id: ProviderId;
   name: string;
+  baseUrl?: string;
   defaultModel: string;
   enabled: boolean;
 }
@@ -146,6 +147,7 @@ export default function DashboardPage() {
   const [editWeightPct, setEditWeightPct] = useState(25);
   const [editModelChoice, setEditModelChoice] = useState("gemini-2.5-pro");
   const [editCustomModel, setEditCustomModel] = useState("");
+  const [editCfAccountId, setEditCfAccountId] = useState("");
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);
   const [newKeyLabel, setNewKeyLabel] = useState("");
@@ -155,6 +157,7 @@ export default function DashboardPage() {
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
   const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-2.5-pro");
   const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
+  const [newCfAccountId, setNewCfAccountId] = useState("");
   const [customProviderName, setCustomProviderName] = useState("");
   const [customBaseUrl, setCustomBaseUrl] = useState("");
   const [savingKey, setSavingKey] = useState(false);
@@ -373,6 +376,9 @@ export default function DashboardPage() {
             newKeyModelChoice === "__custom__"
               ? newKeyCustomModel.trim() || undefined
               : newKeyModelChoice,
+          ...(newKeyProvider === "cloudflare" && newCfAccountId.trim()
+            ? { cloudflareAccountId: newCfAccountId.trim() }
+            : {}),
           ...(newKeyProvider === "custom"
             ? {
                 customProviderName: customProviderName.trim() || undefined,
@@ -394,6 +400,7 @@ export default function DashboardPage() {
       setNewKeyLabel("");
       setNewKeySecret("");
       setNewKeyCustomModel("");
+      setNewCfAccountId("");
       setCustomProviderName("");
       setCustomBaseUrl("");
       setShowAddModal(false);
@@ -565,6 +572,12 @@ export default function DashboardPage() {
       setEditModelChoice("__custom__");
       setEditCustomModel(currentModel);
     }
+    const cfBase =
+      rawProviders.find((p) => p.id === entry.providerId)?.baseUrl ?? "";
+    const cfMatch = cfBase.match(/\/accounts\/([^/]+)\//);
+    setEditCfAccountId(
+      cfMatch && cfMatch[1] !== "ACCOUNT_ID" ? cfMatch[1] : ""
+    );
     setEditError(null);
   };
 
@@ -600,6 +613,9 @@ export default function DashboardPage() {
           weightPct: Math.min(100, Math.max(1, Number(editWeightPct) || 25)),
           ...(editRawKey.trim() ? { rawKey: editRawKey.trim() } : {}),
           ...(resolvedEditModel ? { defaultModel: resolvedEditModel } : {}),
+          ...(editingKey.providerId === "cloudflare" && editCfAccountId.trim()
+            ? { cloudflareAccountId: editCfAccountId.trim() }
+            : {}),
         }),
       });
       if (!res.ok) {
@@ -832,6 +848,25 @@ export default function DashboardPage() {
                   { value: "custom", label: "Custom Provider (OpenAI-Compatible)" },
                 ]}
               />
+              {newKeyProvider === "cloudflare" && (
+                <div className="mt-2">
+                  <label
+                    htmlFor="new-cf-account"
+                    className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                  >
+                    Cloudflare Account ID
+                  </label>
+                  <input
+                    id="new-cf-account"
+                    type="text"
+                    placeholder="Enter Cloudflare Account ID"
+                    value={newCfAccountId}
+                    onChange={(e) => setNewCfAccountId(e.target.value)}
+                    required
+                    className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                  />
+                </div>
+              )}
               {newKeyProvider === "custom" && (
                 <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <input
@@ -1017,6 +1052,25 @@ export default function DashboardPage() {
                 />
               )}
             </div>
+
+            {editingKey.providerId === "cloudflare" && (
+              <div>
+                <label
+                  htmlFor="edit-cf-account"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Cloudflare Account ID
+                </label>
+                <input
+                  id="edit-cf-account"
+                  type="text"
+                  placeholder="Enter Cloudflare Account ID"
+                  value={editCfAccountId}
+                  onChange={(e) => setEditCfAccountId(e.target.value)}
+                  className="mt-1 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                />
+              </div>
+            )}
 
             <div>
               <label

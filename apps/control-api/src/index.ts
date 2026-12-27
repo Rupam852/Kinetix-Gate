@@ -615,6 +615,7 @@ const createKeySchema = z.object({
   defaultModel: z.string().trim().min(1).max(120).optional(),
   customProviderName: z.string().trim().min(1).max(80).optional(),
   customBaseUrl: z.string().trim().url().optional(),
+  cloudflareAccountId: z.string().trim().min(10).max(64).optional(),
 });
 
 app.post("/api/keys", async (c) => {
@@ -634,6 +635,7 @@ app.post("/api/keys", async (c) => {
     defaultModel,
     customProviderName,
     customBaseUrl,
+    cloudflareAccountId,
   } = parsed.data;
   const encryptedKey = await encryptApiKey(rawKey, MASTER_SECRET);
   const maskedKey = maskApiKey(rawKey);
@@ -656,6 +658,9 @@ app.post("/api/keys", async (c) => {
 
   const providerUpdates: Partial<typeof providers.$inferInsert> = {};
   if (defaultModel) providerUpdates.defaultModel = defaultModel;
+  if (providerId === "cloudflare" && cloudflareAccountId) {
+    providerUpdates.baseUrl = `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/ai/v1`;
+  }
   if (providerId === "custom") {
     if (customProviderName) providerUpdates.name = customProviderName;
     if (customBaseUrl) providerUpdates.baseUrl = customBaseUrl;
@@ -702,6 +707,7 @@ const updateKeySchema = z.object({
   weightPct: z.number().int().min(1).max(100).optional(),
   isActive: z.boolean().optional(),
   defaultModel: z.string().trim().min(1).max(120).optional(),
+  cloudflareAccountId: z.string().trim().min(10).max(64).optional(),
 });
 
 app.patch("/api/keys/:id", async (c) => {
@@ -736,10 +742,20 @@ app.patch("/api/keys/:id", async (c) => {
     .returning();
 
   if (!updated) return c.json({ error: "Not found" }, 404);
+  const editProviderUpdates: Partial<typeof providers.$inferInsert> = {};
   if (parsed.data.defaultModel) {
+    editProviderUpdates.defaultModel = parsed.data.defaultModel;
+  }
+  if (
+    updated.providerId === "cloudflare" &&
+    parsed.data.cloudflareAccountId
+  ) {
+    editProviderUpdates.baseUrl = `https://api.cloudflare.com/client/v4/accounts/${parsed.data.cloudflareAccountId}/ai/v1`;
+  }
+  if (Object.keys(editProviderUpdates).length > 0) {
     await db
       .update(providers)
-      .set({ defaultModel: parsed.data.defaultModel })
+      .set(editProviderUpdates)
       .where(eq(providers.id, updated.providerId));
   }
   return c.json({

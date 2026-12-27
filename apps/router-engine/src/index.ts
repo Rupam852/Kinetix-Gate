@@ -119,7 +119,12 @@ app.post("/v1/chat/completions", async (c) => {
     const targetUrl =
       providerId === "custom" && dbProvider?.baseUrl
         ? `${dbProvider.baseUrl.replace(/\/$/, "")}/chat/completions`
-        : cfg.chatCompletionsUrl(process.env.CF_ACCOUNT_ID);
+        : providerId === "cloudflare" &&
+            dbProvider?.baseUrl &&
+            dbProvider.baseUrl.includes("/accounts/") &&
+            !dbProvider.baseUrl.includes("ACCOUNT_ID")
+          ? `${dbProvider.baseUrl.replace(/\/$/, "")}/chat/completions`
+          : cfg.chatCompletionsUrl(process.env.CF_ACCOUNT_ID);
 
     const providerDefaultModel =
       dbProvider?.defaultModel || cfg?.defaultModel || "gpt-4o-mini";
