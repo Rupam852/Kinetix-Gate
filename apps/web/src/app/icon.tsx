@@ -14,8 +14,7 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0F172A",
-          borderRadius: "128px",
+          background: "transparent",
         }}
       >
         <svg
@@ -26,18 +25,19 @@ export default function Icon() {
           xmlns="http://www.w3.org/2000/svg"
         >
           <path
-            d="M32 12L49 26L32 40L15 26L32 12Z"
+            d="M32 7L54 24.5L32 42L10 24.5L32 7Z"
             fill="#4F46E5"
-            fillOpacity="0.9"
+            fillOpacity="0.92"
           />
           <path
-            d="M32 24L49 38L32 52L15 38L32 24Z"
-            stroke="#38BDF8"
-            strokeWidth="3.2"
-            fill="#0F172A"
-            fillOpacity="0.55"
+            d="M32 22L54 39.5L32 57L10 39.5L32 22Z"
+            stroke="#0EA5E9"
+            strokeWidth="4.2"
+            strokeLinejoin="round"
+            fill="#4F46E5"
+            fillOpacity="0.22"
           />
-          <circle cx="32" cy="32" r="3.5" fill="#F8FAFC" />
+          <circle cx="32" cy="32" r="4.2" fill="#FFFFFF" />
         </svg>
       </div>
     ),

@@ -15,20 +15,23 @@ export function KinetixLogo({ className = "h-8 w-8" }: KinetixLogoProps) {
       className={className}
       aria-hidden="true"
     >
-      <rect width="64" height="64" rx="16" fill="#0F172A" />
       <path
-        d="M32 12L49 26L32 40L15 26L32 12Z"
+        d="M32 7L54 24.5L32 42L10 24.5L32 7Z"
         fill="#4F46E5"
         fillOpacity="0.9"
       />
       <path
-        d="M32 24L49 38L32 52L15 38L32 24Z"
-        stroke="#38BDF8"
-        strokeWidth="3.2"
-        fill="#0F172A"
-        fillOpacity="0.55"
+        d="M32 22L54 39.5L32 57L10 39.5L32 22Z"
+        className="fill-white/75 stroke-sky-600 dark:fill-[#0F172A]/75 dark:stroke-[#38BDF8]"
+        strokeWidth="4"
+        strokeLinejoin="round"
       />
-      <circle cx="32" cy="32" r="3.5" fill="#F8FAFC" />
+      <circle
+        cx="32"
+        cy="32"
+        r="4"
+        className="fill-slate-900 dark:fill-slate-50"
+      />
     </svg>
   );
 }

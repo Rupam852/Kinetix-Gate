@@ -29,34 +29,22 @@ export default function OgImage() {
             gap: "16px",
           }}
         >
-          <div
-            style={{
-              width: "56px",
-              height: "56px",
-              borderRadius: "16px",
-              background: "#0F172A",
-              border: "1px solid rgba(99, 102, 241, 0.35)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <svg width="40" height="40" viewBox="0 0 64 64" fill="none">
-              <path
-                d="M32 12L49 26L32 40L15 26L32 12Z"
-                fill="#4F46E5"
-                fillOpacity="0.9"
-              />
-              <path
-                d="M32 24L49 38L32 52L15 38L32 24Z"
-                stroke="#38BDF8"
-                strokeWidth="3.5"
-                fill="#0F172A"
-                fillOpacity="0.55"
-              />
-              <circle cx="32" cy="32" r="3.5" fill="#F8FAFC" />
-            </svg>
-          </div>
+          <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+            <path
+              d="M32 7L54 24.5L32 42L10 24.5L32 7Z"
+              fill="#4F46E5"
+              fillOpacity="0.92"
+            />
+            <path
+              d="M32 22L54 39.5L32 57L10 39.5L32 22Z"
+              stroke="#38BDF8"
+              strokeWidth="4"
+              strokeLinejoin="round"
+              fill="#0F172A"
+              fillOpacity="0.6"
+            />
+            <circle cx="32" cy="32" r="4" fill="#F8FAFC" />
+          </svg>
           <span style={{ fontSize: "30px", fontWeight: 700 }}>
             Kinetix Gate
           </span>
