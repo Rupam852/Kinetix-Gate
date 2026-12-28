@@ -21,10 +21,40 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://kinetix-gate.pages.dev";
+
 export const metadata: Metadata = {
-  title: "Kinetix Gate — AI API Router & Gateway",
+  metadataBase: new URL(SITE_URL),
+  title: "Kinetix Gate — Unified AI API Router & Gateway",
   description:
-    "Unified OpenAI-compatible AI API router with multi-key pools, dynamic load balancing, and sub-second automatic failover.",
+    "Unify multiple LLM providers behind a single OpenAI-compatible endpoint with multi-key pools, per-app virtual keys, and automatic failover.",
+  applicationName: "Kinetix Gate",
+  keywords: [
+    "AI API Gateway",
+    "LLM Router",
+    "OpenAI Compatible",
+    "Multi-Key Failover",
+    "Kinetix Gate",
+  ],
+  openGraph: {
+    type: "website",
+    url: SITE_URL,
+    siteName: "Kinetix Gate",
+    title: "Kinetix Gate — One AI Gateway. Zero Downtime.",
+    description:
+      "Unify Gemini, Groq, NVIDIA NIM, OpenRouter, and Cloudflare Workers AI behind one OpenAI-compatible endpoint with automatic 429/5xx failover.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Kinetix Gate — One AI Gateway. Zero Downtime.",
+    description:
+      "Unify multiple LLM providers behind one OpenAI-compatible endpoint with automatic failover.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

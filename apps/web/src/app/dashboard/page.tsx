@@ -11,7 +11,7 @@ import type {
   VirtualKeyEntry,
 } from "@kinetix/shared";
 import QRCode from "qrcode";
-import { Check, Copy, Eye, EyeOff, Plus, X } from "lucide-react";
+import { Check, Copy, Eye, EyeOff, LogOut, Plus, X } from "lucide-react";
 import { CommandCenterView } from "@/components/CommandCenterView";
 import { CustomSelect } from "@/components/CustomSelect";
 import { PlaygroundView } from "@/components/PlaygroundView";
@@ -173,6 +173,8 @@ export default function DashboardPage() {
   const [savingKey, setSavingKey] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [show2FAModal, setShow2FAModal] = useState(false);
+  const [showSignOutModal, setShowSignOutModal] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
   const [twoFASecret, setTwoFASecret] = useState("");
   const [twoFAQrUrl, setTwoFAQrUrl] = useState("");
   const [twoFACode, setTwoFACode] = useState("");
@@ -670,9 +672,16 @@ export default function DashboardPage() {
   };
 
   const signOut = () => {
-    localStorage.removeItem("kinetix_session");
-    setUser(null);
-    window.location.replace("/");
+    setShowSignOutModal(true);
+  };
+
+  const confirmSignOut = () => {
+    setSigningOut(true);
+    setTimeout(() => {
+      localStorage.removeItem("kinetix_session");
+      setUser(null);
+      window.location.replace("/");
+    }, 450);
   };
 
   if (authChecking) {
@@ -1294,6 +1303,75 @@ export default function DashboardPage() {
                 </button>
               </form>
             )}
+          </div>
+        </div>
+      )}
+
+      {showSignOutModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="signout-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/75"
+        >
+          <div className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]">
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-rose-500/12 text-rose-600 dark:text-rose-400">
+                  <LogOut className="h-4 w-4" />
+                </div>
+                <div>
+                  <h2
+                    id="signout-title"
+                    className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50"
+                  >
+                    Sign Out
+                  </h2>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    End your current console session?
+                  </p>
+                </div>
+              </div>
+              {!signingOut && (
+                <button
+                  type="button"
+                  onClick={() => setShowSignOutModal(false)}
+                  aria-label="Close modal"
+                  className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex justify-end gap-2 pt-1">
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={() => setShowSignOutModal(false)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={signingOut}
+                onClick={confirmSignOut}
+                className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-rose-500 disabled:opacity-70"
+              >
+                {signingOut ? (
+                  <>
+                    <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/30 border-t-white" />
+                    <span>Signing out...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Sign Out</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
       )}

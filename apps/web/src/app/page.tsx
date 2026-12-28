@@ -255,7 +255,7 @@ export default function LandingPage() {
             </div>
           )}
 
-          <p className="mx-auto mt-3.5 max-w-lg text-xs text-slate-500 dark:text-slate-400">
+          <p className="mx-auto mt-3.5 max-w-lg rounded-xl border border-rose-500/25 bg-rose-500/8 px-3.5 py-2 text-xs font-medium text-rose-600 dark:border-rose-400/25 dark:bg-rose-500/10 dark:text-rose-400">
             Note: This live instance is for private owner use only — public
             logins are disabled. Developers can clone or fork the open-source
             repo to self-host their own gateway.
