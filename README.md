@@ -210,3 +210,9 @@ const res = await client.chat.completions.create({
 - **Hashed App Keys:** Virtual keys (`kg_...`) are shown once at creation and stored as **SHA-256** hashes.
 - **Strict API Guard:** All `/api/*` routes require a valid, non-2FA-pending JWT session and enforce `ALLOWED_EMAILS` when configured.
 - **Zero Hardcoded Secrets:** All URLs, tokens, and IDs are supplied via environment variables.
+
+---
+
+## License
+
+Licensed under the **Apache License, Version 2.0** — see [LICENSE](./LICENSE) for details.
