@@ -792,6 +792,9 @@ export default function DashboardPage() {
               view={activeTab === "activity" ? "activity" : "overview"}
               onOpenPools={() => selectTab("pools")}
               onOpenRouting={() => selectTab("routing")}
+              onOpenKeys={() => selectTab("keys")}
+              onOpenPlayground={() => selectTab("playground")}
+              onOpenAddKey={() => setShowAddModal(true)}
               onClearLogs={handleClearLogs}
             />
           )}
