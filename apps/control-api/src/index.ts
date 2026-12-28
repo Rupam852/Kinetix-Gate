@@ -614,7 +614,12 @@ app.patch("/api/virtual-keys/:id", async (c) => {
 
 app.delete("/api/virtual-keys/:id", async (c) => {
   const db = getDb();
-  await db.delete(virtualKeys).where(eq(virtualKeys.id, c.req.param("id")));
+  const id = c.req.param("id");
+  await db
+    .update(requestLogs)
+    .set({ virtualKeyId: null })
+    .where(eq(requestLogs.virtualKeyId, id));
+  await db.delete(virtualKeys).where(eq(virtualKeys.id, id));
   return c.json({ deleted: true });
 });
 

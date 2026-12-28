@@ -353,15 +353,24 @@ export default function DashboardPage() {
   };
 
   const handleDeleteKey = async (id: string) => {
-    setKeys((prev) => prev.filter((k) => k.id !== id));
-    if (!CONTROL_API_URL) return;
+    if (!CONTROL_API_URL) {
+      setKeys((prev) => prev.filter((k) => k.id !== id));
+      return;
+    }
     const token = localStorage.getItem("kinetix_session") ?? "";
+    const previous = keys;
+    setKeys((prev) => prev.filter((k) => k.id !== id));
     try {
-      await fetch(`${CONTROL_API_URL}/api/keys/${id}`, {
+      const res = await fetch(`${CONTROL_API_URL}/api/keys/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-    } catch {}
+      if (!res.ok) {
+        setKeys(previous);
+      }
+    } catch {
+      setKeys(previous);
+    }
   };
 
   const handleAddKey = async (e: React.FormEvent) => {
@@ -567,12 +576,23 @@ export default function DashboardPage() {
 
   const handleDeleteVirtualKey = async (id: string) => {
     const token = localStorage.getItem("kinetix_session") ?? "";
+    if (!CONTROL_API_URL || !token) {
+      setVirtualKeys((prev) => prev.filter((vk) => vk.id !== id));
+      return;
+    }
+    const previous = virtualKeys;
     setVirtualKeys((prev) => prev.filter((vk) => vk.id !== id));
-    if (!CONTROL_API_URL || !token) return;
-    await fetch(`${CONTROL_API_URL}/api/virtual-keys/${id}`, {
-      method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    try {
+      const res = await fetch(`${CONTROL_API_URL}/api/virtual-keys/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        setVirtualKeys(previous);
+      }
+    } catch {
+      setVirtualKeys(previous);
+    }
   };
 
   const openEditKeyModal = (entry: ApiKeyPoolEntry) => {

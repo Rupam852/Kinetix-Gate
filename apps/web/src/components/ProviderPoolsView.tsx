@@ -9,7 +9,7 @@ interface ProviderPoolsViewProps {
   keys: ApiKeyPoolEntry[];
   loading?: boolean;
   onEditKey: (entry: ApiKeyPoolEntry) => void;
-  onDeleteKey: (id: string) => void;
+  onDeleteKey: (id: string) => void | Promise<void>;
 }
 
 const FILTERS: Array<{ id: "all" | ProviderId; label: string }> = [
@@ -190,8 +190,8 @@ export function ProviderPoolsView({
         itemName={pendingDelete?.label ?? ""}
         description="Any routes using this key will stop using it immediately."
         onCancel={() => setPendingDelete(null)}
-        onConfirm={() => {
-          if (pendingDelete) onDeleteKey(pendingDelete.id);
+        onConfirm={async () => {
+          if (pendingDelete) await onDeleteKey(pendingDelete.id);
           setPendingDelete(null);
         }}
       />
