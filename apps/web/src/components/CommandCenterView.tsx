@@ -6,6 +6,7 @@ import type {
   ProviderSummary,
   VirtualKeyEntry,
 } from "@kinetix/shared";
+import { Trash2 } from "lucide-react";
 
 interface CommandCenterViewProps {
   providers: ProviderSummary[];
@@ -17,6 +18,7 @@ interface CommandCenterViewProps {
   view?: "overview" | "activity";
   onOpenPools: () => void;
   onOpenRouting: () => void;
+  onClearLogs?: () => Promise<void>;
 }
 
 export function CommandCenterView({
@@ -25,6 +27,7 @@ export function CommandCenterView({
   virtualKeys = [],
   loading = false,
   view = "overview",
+  onClearLogs,
 }: CommandCenterViewProps) {
   const [activityFilter, setActivityFilter] = useState<
     "all" | "apps" | "failovers"
@@ -196,6 +199,16 @@ export function CommandCenterView({
                 <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-emerald-500" />
                 Live
               </span>
+              {logs.length > 0 && onClearLogs && (
+                <button
+                  type="button"
+                  onClick={onClearLogs}
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-600 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-700 dark:bg-[#141e36] dark:text-slate-300 dark:hover:text-rose-400"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  <span>Clear Logs</span>
+                </button>
+              )}
             </div>
           </div>
 

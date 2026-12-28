@@ -664,6 +664,18 @@ export default function DashboardPage() {
     }
   };
 
+  const handleClearLogs = async () => {
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    setLogs([]);
+    if (!CONTROL_API_URL || !token) return;
+    try {
+      await fetch(`${CONTROL_API_URL}/api/logs`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+    } catch {}
+  };
+
   const signOut = () => {
     localStorage.removeItem("kinetix_session");
     setUser(null);
@@ -787,6 +799,7 @@ export default function DashboardPage() {
               view={activeTab === "activity" ? "activity" : "overview"}
               onOpenPools={() => selectTab("pools")}
               onOpenRouting={() => selectTab("routing")}
+              onClearLogs={handleClearLogs}
             />
           )}
           {activeTab === "pools" && (

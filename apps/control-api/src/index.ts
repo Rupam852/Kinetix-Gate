@@ -821,6 +821,12 @@ app.put("/api/policy", async (c) => {
   return c.json({ policy: updated });
 });
 
+app.delete("/api/logs", async (c) => {
+  const db = getDb();
+  await db.delete(requestLogs);
+  return c.json({ cleared: true });
+});
+
 app.get("/api/logs/stream", (c) => {
   return streamSSE(c, async (stream) => {
     const db = getDb();
