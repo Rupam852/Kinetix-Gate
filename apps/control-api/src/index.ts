@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
@@ -850,7 +850,24 @@ app.get("/api/logs/stream", (c) => {
   });
 });
 
+const RETENTION_DAYS = Math.max(
+  1,
+  Number(process.env.LOG_RETENTION_DAYS ?? 30) || 30
+);
+
+async function runLogRetentionSweep() {
+  try {
+    const db = getDb();
+    const cutoff = new Date(Date.now() - RETENTION_DAYS * 86_400_000);
+    await db.delete(requestLogs).where(lt(requestLogs.createdAt, cutoff));
+  } catch (err) {
+    console.warn("[control-api] retention sweep skipped:", err);
+  }
+}
+
 const port = Number(process.env.PORT ?? 4001);
 serve({ fetch: app.fetch, port }, () => {
   console.log(`[control-api] listening on :${port}`);
+  runLogRetentionSweep();
+  setInterval(runLogRetentionSweep, 15 * 60 * 1000);
 });
