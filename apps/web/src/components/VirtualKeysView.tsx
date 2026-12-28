@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 
 interface VirtualKeysViewProps {
   virtualKeys: VirtualKeyEntry[];
@@ -46,6 +47,8 @@ export function VirtualKeysView({
   const [copiedBaseUrl, setCopiedBaseUrl] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState(false);
   const [guideKeyId, setGuideKeyId] = useState<string | null>(null);
+  const [pendingDeleteKey, setPendingDeleteKey] =
+    useState<VirtualKeyEntry | null>(null);
 
   const normalizedBaseUrl = gatewayUrl
     ? `${gatewayUrl.replace(/\/$/, "").replace(/\/v1$/, "")}/v1`
@@ -395,7 +398,7 @@ OPENAI_API_KEY=${apiKeyPlaceholder}`;
                       </button>
                       <button
                         type="button"
-                        onClick={() => onDeleteKey(vk.id)}
+                        onClick={() => setPendingDeleteKey(vk)}
                         aria-label={`Delete ${vk.name}`}
                         className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-700 dark:bg-[#0f172a] dark:text-slate-400 dark:hover:text-rose-400"
                       >
@@ -564,6 +567,18 @@ OPENAI_API_KEY=${apiKeyPlaceholder}`;
           </form>
         </div>
       )}
+
+      <DeleteConfirmModal
+        open={Boolean(pendingDeleteKey)}
+        title="Delete Application Key"
+        itemName={pendingDeleteKey?.name ?? ""}
+        description="Applications using this key will immediately receive 401 Unauthorized."
+        onCancel={() => setPendingDeleteKey(null)}
+        onConfirm={async () => {
+          if (pendingDeleteKey) await onDeleteKey(pendingDeleteKey.id);
+          setPendingDeleteKey(null);
+        }}
+      />
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { ApiKeyPoolEntry, ProviderId } from "@kinetix/shared";
 import { KeyRound, Pencil, Shield, Trash2 } from "lucide-react";
+import { DeleteConfirmModal } from "@/components/DeleteConfirmModal";
 
 interface ProviderPoolsViewProps {
   keys: ApiKeyPoolEntry[];
@@ -29,6 +30,9 @@ export function ProviderPoolsView({
   onDeleteKey,
 }: ProviderPoolsViewProps) {
   const [filter, setFilter] = useState<"all" | ProviderId>("all");
+  const [pendingDelete, setPendingDelete] = useState<ApiKeyPoolEntry | null>(
+    null
+  );
 
   const visibleKeys =
     filter === "all" ? keys : keys.filter((k) => k.providerId === filter);
@@ -166,7 +170,7 @@ export function ProviderPoolsView({
                     </button>
                     <button
                       type="button"
-                      onClick={() => onDeleteKey(k.id)}
+                      onClick={() => setPendingDelete(k)}
                       aria-label={`Delete ${k.label}`}
                       className="rounded-lg border border-slate-200 p-1.5 text-slate-500 transition-colors hover:border-rose-500/40 hover:text-rose-600 dark:border-slate-800 dark:hover:text-rose-400"
                     >
@@ -179,6 +183,18 @@ export function ProviderPoolsView({
           })}
         </div>
       )}
+
+      <DeleteConfirmModal
+        open={Boolean(pendingDelete)}
+        title="Delete Provider API Key"
+        itemName={pendingDelete?.label ?? ""}
+        description="Any routes using this key will stop using it immediately."
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={() => {
+          if (pendingDelete) onDeleteKey(pendingDelete.id);
+          setPendingDelete(null);
+        }}
+      />
     </div>
   );
 }
