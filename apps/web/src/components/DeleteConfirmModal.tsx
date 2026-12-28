@@ -23,6 +23,7 @@ export function DeleteConfirmModal({
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const prevFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -30,6 +31,7 @@ export function DeleteConfirmModal({
       prevFocusRef.current = document.activeElement as HTMLElement | null;
       setConfirmText("");
       setDeleting(false);
+      requestAnimationFrame(() => inputRef.current?.focus());
     } else if (prevFocusRef.current) {
       prevFocusRef.current.focus();
       prevFocusRef.current = null;
@@ -49,7 +51,11 @@ export function DeleteConfirmModal({
             'button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
           )
         );
-        if (focusable.length === 0) return;
+        if (focusable.length === 0) {
+          e.preventDefault();
+          dialogRef.current.focus();
+          return;
+        }
         const first = focusable[0];
         const last = focusable[focusable.length - 1];
         if (e.shiftKey && document.activeElement === first) {
@@ -83,10 +89,11 @@ export function DeleteConfirmModal({
   return (
     <div
       ref={dialogRef}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-confirm-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/75"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm focus:outline-none dark:bg-black/75"
     >
       <form
         onSubmit={handleSubmit}
@@ -141,9 +148,9 @@ export function DeleteConfirmModal({
             to confirm
           </label>
           <input
+            ref={inputRef}
             id="delete-confirm-input"
             type="text"
-            autoFocus
             disabled={deleting}
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}

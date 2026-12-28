@@ -1,5 +1,5 @@
 import { serve } from "@hono/node-server";
-import { and, desc, eq, lt } from "drizzle-orm";
+import { and, desc, eq, gte, lt } from "drizzle-orm";
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { streamSSE } from "hono/streaming";
@@ -453,40 +453,47 @@ app.use("/api/*", async (c, next) => {
 
 app.get("/api/overview", async (c) => {
   const db = getDb();
-  const [providerRows, keyRows, recentLogs, policyRows, virtualKeyRows] =
-    await Promise.all([
-      db.select().from(providers),
-      db.select().from(providerKeys),
-      db
-        .select()
-        .from(requestLogs)
-        .orderBy(desc(requestLogs.createdAt))
-        .limit(25),
-      db.select().from(routingPolicies).where(eq(routingPolicies.id, "default")),
-      db
-        .select({
-          id: virtualKeys.id,
-          name: virtualKeys.name,
-          keyPrefix: virtualKeys.keyPrefix,
-          rateLimitRpm: virtualKeys.rateLimitRpm,
-          isActive: virtualKeys.isActive,
-          createdAt: virtualKeys.createdAt,
-        })
-        .from(virtualKeys)
-        .orderBy(desc(virtualKeys.createdAt)),
-    ]);
+  const oneMinuteAgoDate = new Date(Date.now() - 60_000);
+  const [
+    providerRows,
+    keyRows,
+    recentLogs,
+    lastMinuteLogs,
+    policyRows,
+    virtualKeyRows,
+  ] = await Promise.all([
+    db.select().from(providers),
+    db.select().from(providerKeys),
+    db
+      .select()
+      .from(requestLogs)
+      .orderBy(desc(requestLogs.createdAt))
+      .limit(25),
+    db
+      .select({
+        providerId: requestLogs.providerId,
+        maskedKey: requestLogs.maskedKey,
+      })
+      .from(requestLogs)
+      .where(gte(requestLogs.createdAt, oneMinuteAgoDate)),
+    db.select().from(routingPolicies).where(eq(routingPolicies.id, "default")),
+    db
+      .select({
+        id: virtualKeys.id,
+        name: virtualKeys.name,
+        keyPrefix: virtualKeys.keyPrefix,
+        rateLimitRpm: virtualKeys.rateLimitRpm,
+        isActive: virtualKeys.isActive,
+        createdAt: virtualKeys.createdAt,
+      })
+      .from(virtualKeys)
+      .orderBy(desc(virtualKeys.createdAt)),
+  ]);
 
-  const oneMinuteAgo = Date.now() - 60_000;
   const rpmCountByKey = new Map<string, number>();
-  for (const log of recentLogs) {
-    const ts =
-      log.createdAt instanceof Date
-        ? log.createdAt.getTime()
-        : new Date(log.createdAt).getTime();
-    if (ts >= oneMinuteAgo) {
-      const composite = `${log.providerId}::${log.maskedKey}`;
-      rpmCountByKey.set(composite, (rpmCountByKey.get(composite) ?? 0) + 1);
-    }
+  for (const log of lastMinuteLogs) {
+    const composite = `${log.providerId}::${log.maskedKey}`;
+    rpmCountByKey.set(composite, (rpmCountByKey.get(composite) ?? 0) + 1);
   }
 
   return c.json({

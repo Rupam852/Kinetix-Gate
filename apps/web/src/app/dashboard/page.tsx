@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import type {
   ActivityLogEntry,
@@ -175,6 +175,77 @@ export default function DashboardPage() {
   const [show2FAModal, setShow2FAModal] = useState(false);
   const [showSignOutModal, setShowSignOutModal] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const signOutModalRef = useRef<HTMLDivElement>(null);
+  const signOutCancelRef = useRef<HTMLButtonElement>(null);
+  const signOutOpenerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (showSignOutModal) {
+      signOutOpenerRef.current = document.activeElement as HTMLElement | null;
+      requestAnimationFrame(() => signOutCancelRef.current?.focus());
+    } else if (signOutOpenerRef.current) {
+      signOutOpenerRef.current.focus();
+      signOutOpenerRef.current = null;
+    }
+  }, [showSignOutModal]);
+
+  useEffect(() => {
+    if (!showSignOutModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !signingOut) {
+        setShowSignOutModal(false);
+        return;
+      }
+      if (e.key === "Tab" && signOutModalRef.current) {
+        const focusable = Array.from(
+          signOutModalRef.current.querySelectorAll<HTMLElement>(
+            "button:not(:disabled)"
+          )
+        );
+        if (focusable.length === 0) {
+          e.preventDefault();
+          signOutModalRef.current.focus();
+          return;
+        }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [showSignOutModal, signingOut]);
+
+  useEffect(() => {
+    if (activeTab !== "pools" || !CONTROL_API_URL) return;
+    const token = localStorage.getItem("kinetix_session") ?? "";
+    if (!token) return;
+    const interval = setInterval(() => {
+      fetch(`${CONTROL_API_URL}/api/overview`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.keys)) {
+            setKeys(
+              data.keys.map((k: ApiKeyPoolEntry) => ({
+                ...k,
+                rpmUsed: k.rpmUsed ?? 0,
+                state: k.state ?? "HEALTHY",
+              }))
+            );
+          }
+        })
+        .catch(() => {});
+    }, 30_000);
+    return () => clearInterval(interval);
+  }, [activeTab]);
   const [twoFASecret, setTwoFASecret] = useState("");
   const [twoFAQrUrl, setTwoFAQrUrl] = useState("");
   const [twoFACode, setTwoFACode] = useState("");
@@ -358,18 +429,22 @@ export default function DashboardPage() {
       return;
     }
     const token = localStorage.getItem("kinetix_session") ?? "";
-    const previous = keys;
+    const target = keys.find((k) => k.id === id);
     setKeys((prev) => prev.filter((k) => k.id !== id));
+    const restore = () => {
+      if (!target) return;
+      setKeys((prev) =>
+        prev.some((k) => k.id === id) ? prev : [target, ...prev]
+      );
+    };
     try {
       const res = await fetch(`${CONTROL_API_URL}/api/keys/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        setKeys(previous);
-      }
+      if (!res.ok) restore();
     } catch {
-      setKeys(previous);
+      restore();
     }
   };
 
@@ -580,18 +655,22 @@ export default function DashboardPage() {
       setVirtualKeys((prev) => prev.filter((vk) => vk.id !== id));
       return;
     }
-    const previous = virtualKeys;
+    const target = virtualKeys.find((vk) => vk.id === id);
     setVirtualKeys((prev) => prev.filter((vk) => vk.id !== id));
+    const restore = () => {
+      if (!target) return;
+      setVirtualKeys((prev) =>
+        prev.some((vk) => vk.id === id) ? prev : [target, ...prev]
+      );
+    };
     try {
       const res = await fetch(`${CONTROL_API_URL}/api/virtual-keys/${id}`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        setVirtualKeys(previous);
-      }
+      if (!res.ok) restore();
     } catch {
-      setVirtualKeys(previous);
+      restore();
     }
   };
 
@@ -687,16 +766,23 @@ export default function DashboardPage() {
     }
     const previousLogs = logs;
     setLogs([]);
+    const restore = () => {
+      setLogs((prev) => {
+        const seen = new Set(prev.map((p) => p.id));
+        return [...prev, ...previousLogs.filter((p) => !seen.has(p.id))].slice(
+          0,
+          50
+        );
+      });
+    };
     try {
       const res = await fetch(`${CONTROL_API_URL}/api/logs`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) {
-        setLogs(previousLogs);
-      }
+      if (!res.ok) restore();
     } catch {
-      setLogs(previousLogs);
+      restore();
     }
   };
 
@@ -1338,10 +1424,12 @@ export default function DashboardPage() {
 
       {showSignOutModal && (
         <div
+          ref={signOutModalRef}
+          tabIndex={-1}
           role="dialog"
           aria-modal="true"
           aria-labelledby="signout-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm dark:bg-black/75"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm focus:outline-none dark:bg-black/75"
         >
           <div className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-[#0f172a]">
             <div className="flex items-start justify-between gap-3">
@@ -1375,6 +1463,7 @@ export default function DashboardPage() {
 
             <div className="flex justify-end gap-2 pt-1">
               <button
+                ref={signOutCancelRef}
                 type="button"
                 disabled={signingOut}
                 onClick={() => setShowSignOutModal(false)}
