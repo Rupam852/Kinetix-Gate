@@ -28,8 +28,25 @@ export function CommandCenterView({
   view = "overview",
 }: CommandCenterViewProps) {
   const [showActivityDialog, setShowActivityDialog] = useState(false);
-  const [clearedIds, setClearedIds] = useState<Set<string>>(() => new Set());
+  const [clearedIds, setClearedIds] = useState<Set<string>>(() => {
+    if (typeof window === "undefined") return new Set();
+    try {
+      const raw = localStorage.getItem("kinetix_cleared_live_ids");
+      return raw ? new Set(JSON.parse(raw) as string[]) : new Set();
+    } catch {
+      return new Set();
+    }
+  });
   const [autoClear, setAutoClear] = useState(true);
+
+  const persistCleared = (next: Set<string>) => {
+    try {
+      localStorage.setItem(
+        "kinetix_cleared_live_ids",
+        JSON.stringify(Array.from(next).slice(-100))
+      );
+    } catch {}
+  };
 
   const keyNameMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -54,6 +71,7 @@ export function CommandCenterView({
         for (const item of liveFeed) {
           next.add(item.id);
         }
+        persistCleared(next);
         return next;
       });
     }, 10000);
@@ -66,6 +84,7 @@ export function CommandCenterView({
       for (const l of logs) {
         next.add(l.id);
       }
+      persistCleared(next);
       return next;
     });
   };
