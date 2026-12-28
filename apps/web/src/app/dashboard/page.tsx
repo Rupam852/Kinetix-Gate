@@ -748,7 +748,7 @@ export default function DashboardPage() {
         <Sidebar
           activeTab={activeTab}
           onSelectTab={selectTab}
-          providerCount={providerSummaries.length}
+          providerCount={keys.length}
           user={user}
           onOpen2FA={open2FASetup}
           onSignOut={signOut}
