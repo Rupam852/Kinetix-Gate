@@ -437,9 +437,6 @@ app.post("/auth/2fa/disable", async (c) => {
 });
 
 app.use("/api/*", async (c, next) => {
-  if (!process.env.ALLOWED_EMAILS) {
-    return next();
-  }
   const auth = c.req.header("authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/i, "") || c.req.query("token") || "";
   const payload = await verifySessionToken(token);
@@ -798,7 +795,7 @@ const updatePolicySchema = z.object({
   ]),
   cooldownSeconds429: z.number().int().min(5).max(300).optional(),
   maxFailoverHops: z.number().int().min(1).max(5).optional(),
-  timeoutMs: z.number().int().min(500).max(30000).optional(),
+  timeoutMs: z.number().int().min(500).max(60000).optional(),
   fallbackNodes: z.string().trim().max(500).optional(),
 });
 

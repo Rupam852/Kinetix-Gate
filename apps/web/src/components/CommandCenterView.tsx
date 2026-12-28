@@ -79,19 +79,21 @@ export function CommandCenterView({
       : 0;
   const failovers = logs.filter((l) => (l.failoverHops ?? 0) > 0).length;
 
-  // Real-time model breakdown from logs
+  // Real-time model + provider breakdown from logs
   const topModels = useMemo(() => {
     const counts = new Map<
       string,
-      { model: string; provider: string; count: number; totalLat: number }
+      { key: string; model: string; provider: string; count: number; totalLat: number }
     >();
     for (const l of logs) {
-      const prev = counts.get(l.model);
+      const key = `${l.model}::${l.providerRoute}`;
+      const prev = counts.get(key);
       if (prev) {
         prev.count += 1;
         prev.totalLat += l.latencyMs ?? 0;
       } else {
-        counts.set(l.model, {
+        counts.set(key, {
+          key,
           model: l.model,
           provider: l.providerRoute,
           count: 1,
@@ -259,7 +261,7 @@ export function CommandCenterView({
                     );
                     const avgMs = Math.round(item.totalLat / item.count);
                     return (
-                      <div key={item.model} className="space-y-1.5">
+                      <div key={item.key} className="space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                           <div className="flex min-w-0 items-center gap-2">
                             <span className="truncate font-semibold text-slate-900 dark:text-slate-100">

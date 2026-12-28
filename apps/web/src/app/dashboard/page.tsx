@@ -661,14 +661,23 @@ export default function DashboardPage() {
 
   const handleClearLogs = async () => {
     const token = localStorage.getItem("kinetix_session") ?? "";
+    if (!CONTROL_API_URL || !token) {
+      setLogs([]);
+      return;
+    }
+    const previousLogs = logs;
     setLogs([]);
-    if (!CONTROL_API_URL || !token) return;
     try {
-      await fetch(`${CONTROL_API_URL}/api/logs`, {
+      const res = await fetch(`${CONTROL_API_URL}/api/logs`, {
         method: "DELETE",
         headers: { Authorization: `Bearer ${token}` },
       });
-    } catch {}
+      if (!res.ok) {
+        setLogs(previousLogs);
+      }
+    } catch {
+      setLogs(previousLogs);
+    }
   };
 
   const signOut = () => {

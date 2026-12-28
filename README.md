@@ -30,7 +30,7 @@ Probe Worker (Cloudflare Cron Worker: apps/probe-worker)
 
 ## Open-Source Deployment (100% Env-Driven, Zero Hardcoded URLs)
 
-1. **Cloudflare D1:** Create a D1 database (`kinetix-gate-db`) and push schema:
+1. **Cloudflare D1:** Create a D1 database (`kinetix-gate-db`) and push schema before deploying services (when upgrading an existing DB, re-run `db:push` so new columns like `provider_keys.model` and `routing_policies.fallback_nodes` are applied first):
    ```bash
    CF_ACCOUNT_ID=... CF_D1_DATABASE_ID=... CF_API_TOKEN=... npm --workspace=packages/db run db:push
    ```

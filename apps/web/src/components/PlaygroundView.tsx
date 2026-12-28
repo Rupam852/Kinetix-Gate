@@ -82,11 +82,15 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
     }
   };
 
-  const copyResponse = () => {
-    if (!output) return;
-    navigator.clipboard?.writeText(output);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+  const copyResponse = async () => {
+    if (!output || !navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(output);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
   };
 
   return (

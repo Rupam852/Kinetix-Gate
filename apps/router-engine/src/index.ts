@@ -90,7 +90,7 @@ app.post("/v1/chat/completions", async (c) => {
 
   const providerMap = new Map(providerRows.map((p) => [p.id, p]));
   const policy = policyRows[0];
-  const timeoutMs = Math.max(policy?.timeoutMs ?? 45000, 45000);
+  const timeoutMs = policy?.timeoutMs ?? 45000;
 
   // Distribute requests across all active keys using weighted order
   const orderedKeys = weightedOrder(

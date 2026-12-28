@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Trash2, X } from "lucide-react";
 
 interface DeleteConfirmModalProps {
@@ -22,13 +22,48 @@ export function DeleteConfirmModal({
 }: DeleteConfirmModalProps) {
   const [confirmText, setConfirmText] = useState("");
   const [deleting, setDeleting] = useState(false);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const prevFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open) {
+      prevFocusRef.current = document.activeElement as HTMLElement | null;
       setConfirmText("");
       setDeleting(false);
+    } else if (prevFocusRef.current) {
+      prevFocusRef.current.focus();
+      prevFocusRef.current = null;
     }
   }, [open, itemName]);
+
+  useEffect(() => {
+    if (!open) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !deleting) {
+        onCancel();
+        return;
+      }
+      if (e.key === "Tab" && dialogRef.current) {
+        const focusable = Array.from(
+          dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), input:not(:disabled), [tabindex]:not([tabindex="-1"])'
+          )
+        );
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [open, deleting, onCancel]);
 
   if (!open) return null;
 
@@ -47,6 +82,7 @@ export function DeleteConfirmModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-confirm-title"
@@ -76,9 +112,10 @@ export function DeleteConfirmModal({
 
           <button
             type="button"
+            disabled={deleting}
             onClick={onCancel}
             aria-label="Close confirmation"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-800"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 disabled:opacity-40 dark:hover:bg-slate-800"
           >
             <X className="h-4 w-4" />
           </button>
@@ -97,24 +134,30 @@ export function DeleteConfirmModal({
             htmlFor="delete-confirm-input"
             className="block text-xs font-medium text-slate-600 dark:text-slate-400"
           >
-            Type <strong className="font-semibold text-slate-900 dark:text-slate-100">DELETE</strong> to confirm
+            Type{" "}
+            <strong className="font-semibold text-slate-900 dark:text-slate-100">
+              DELETE
+            </strong>{" "}
+            to confirm
           </label>
           <input
             id="delete-confirm-input"
             type="text"
             autoFocus
+            disabled={deleting}
             value={confirmText}
             onChange={(e) => setConfirmText(e.target.value)}
             placeholder="DELETE"
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:border-rose-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-rose-400"
+            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs text-slate-900 focus:border-rose-500 focus:outline-none disabled:opacity-60 dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-rose-400"
           />
         </div>
 
         <div className="flex justify-end gap-2 pt-1">
           <button
             type="button"
+            disabled={deleting}
             onClick={onCancel}
-            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-45 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
             Cancel
           </button>
