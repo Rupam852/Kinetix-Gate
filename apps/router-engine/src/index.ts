@@ -90,7 +90,7 @@ app.post("/v1/chat/completions", async (c) => {
 
   const providerMap = new Map(providerRows.map((p) => [p.id, p]));
   const policy = policyRows[0];
-  const timeoutMs = policy?.timeoutMs ?? 15000;
+  const timeoutMs = Math.max(policy?.timeoutMs ?? 45000, 45000);
 
   // Distribute requests across all active keys using weighted order
   const orderedKeys = weightedOrder(
@@ -161,6 +161,37 @@ app.post("/v1/chat/completions", async (c) => {
       }
 
       const latencyMs = Date.now() - startedAt;
+
+      if (body.stream && upstream.body) {
+        void db
+          .insert(requestLogs)
+          .values({
+            model: resolvedModel,
+            providerId,
+            providerRoute: dbProvider?.name || cfg?.name || providerId,
+            maskedKey: keyRow.maskedKey,
+            statusCode: upstream.status,
+            recoveredFrom: recoveredFrom ?? null,
+            failoverHops: hops,
+            latencyMs,
+            promptTokens: 0,
+            completionTokens: 0,
+            costUsd: 0,
+            workerRegion: process.env.RENDER_REGION ?? "render-node",
+            virtualKeyId,
+          })
+          .catch(() => {});
+
+        return new Response(upstream.body, {
+          status: upstream.status,
+          headers: {
+            "Content-Type":
+              upstream.headers.get("content-type") ?? "text/event-stream",
+            "Cache-Control": "no-cache",
+          },
+        });
+      }
+
       const json = (await upstream.json()) as {
         usage?: {
           prompt_tokens?: number;
