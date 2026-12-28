@@ -476,19 +476,43 @@ app.get("/api/overview", async (c) => {
         .orderBy(desc(virtualKeys.createdAt)),
     ]);
 
+  const oneMinuteAgo = Date.now() - 60_000;
+  const rpmCountByKey = new Map<string, number>();
+  for (const log of recentLogs) {
+    const ts =
+      log.createdAt instanceof Date
+        ? log.createdAt.getTime()
+        : new Date(log.createdAt).getTime();
+    if (ts >= oneMinuteAgo) {
+      const composite = `${log.providerId}::${log.maskedKey}`;
+      rpmCountByKey.set(composite, (rpmCountByKey.get(composite) ?? 0) + 1);
+    }
+  }
+
   return c.json({
     providers: providerRows,
-    keys: keyRows.map((k) => ({
-      id: k.id,
-      providerId: k.providerId,
-      label: k.label,
-      maskedKey: k.maskedKey,
-      model: k.model,
-      environment: k.environment,
-      rpmLimit: k.rpmLimit,
-      weightPct: k.weightPct,
-      isActive: k.isActive,
-    })),
+    keys: keyRows.map((k) => {
+      const composite = `${k.providerId}::${k.maskedKey}`;
+      const rpmUsed = rpmCountByKey.get(composite) ?? 0;
+      const state = !k.isActive
+        ? "COOLDOWN"
+        : rpmUsed >= k.rpmLimit
+          ? "COOLDOWN"
+          : "HEALTHY";
+      return {
+        id: k.id,
+        providerId: k.providerId,
+        label: k.label,
+        maskedKey: k.maskedKey,
+        model: k.model,
+        environment: k.environment,
+        rpmLimit: k.rpmLimit,
+        rpmUsed,
+        weightPct: k.weightPct,
+        isActive: k.isActive,
+        state,
+      };
+    }),
     logs: recentLogs,
     policy: policyRows[0] ?? null,
     virtualKeys: virtualKeyRows,
