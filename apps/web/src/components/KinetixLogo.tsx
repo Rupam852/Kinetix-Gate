@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 
 interface KinetixLogoProps {
@@ -7,27 +9,26 @@ interface KinetixLogoProps {
 export function KinetixLogo({ className = "h-8 w-8" }: KinetixLogoProps) {
   return (
     <svg
-      viewBox="0 0 32 32"
+      viewBox="0 0 64 64"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <rect width="32" height="32" rx="8" fill="#0B1120" />
+      <rect width="64" height="64" rx="16" fill="#0F172A" />
       <path
-        d="M9 10L15 16L9 22"
+        d="M32 12L49 26L32 40L15 26L32 12Z"
+        fill="#4F46E5"
+        fillOpacity="0.9"
+      />
+      <path
+        d="M32 24L49 38L32 52L15 38L32 24Z"
         stroke="#38BDF8"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+        strokeWidth="3.2"
+        fill="#0F172A"
+        fillOpacity="0.55"
       />
-      <path
-        d="M16.5 10L22.5 16L16.5 22"
-        stroke="#818CF8"
-        strokeWidth="2.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+      <circle cx="32" cy="32" r="3.5" fill="#F8FAFC" />
     </svg>
   );
 }
