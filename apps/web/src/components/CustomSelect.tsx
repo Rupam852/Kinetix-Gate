@@ -11,9 +11,10 @@ export interface SelectOption<T extends string = string> {
 
 interface CustomSelectProps<T extends string = string> {
   id?: string;
-  value: T;
+  value: T | "";
   options: Array<SelectOption<T>>;
   onChange: (value: T) => void;
+  placeholder?: string;
   className?: string;
 }
 
@@ -22,12 +23,13 @@ export function CustomSelect<T extends string = string>({
   value,
   options,
   onChange,
+  placeholder = "Choose an option",
   className = "",
 }: CustomSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const selected = options.find((opt) => opt.value === value) ?? options[0];
+  const selected = value ? options.find((opt) => opt.value === value) : undefined;
 
   useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
@@ -64,10 +66,18 @@ export function CustomSelect<T extends string = string>({
         } text-slate-900 dark:text-slate-100`}
       >
         <span className="flex min-w-0 items-center gap-2 truncate">
-          <span className="truncate font-semibold">{selected?.label}</span>
-          {selected?.hint && (
-            <span className="hidden truncate text-[11px] text-slate-500 dark:text-slate-400 sm:inline">
-              • {selected.hint}
+          {selected ? (
+            <>
+              <span className="truncate font-semibold">{selected.label}</span>
+              {selected.hint && (
+                <span className="hidden truncate text-[11px] text-slate-500 dark:text-slate-400 sm:inline">
+                  • {selected.hint}
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="truncate font-normal text-slate-400 dark:text-slate-500">
+              {placeholder}
             </span>
           )}
         </span>

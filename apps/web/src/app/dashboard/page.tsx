@@ -164,8 +164,8 @@ export default function DashboardPage() {
   const [newKeySecret, setNewKeySecret] = useState("");
   const [showNewKeySecret, setShowNewKeySecret] = useState(false);
   const [showEditRawKey, setShowEditRawKey] = useState(false);
-  const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
-  const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-3-flash-preview");
+  const [newKeyProvider, setNewKeyProvider] = useState<ProviderId | "">("");
+  const [newKeyModelChoice, setNewKeyModelChoice] = useState("");
   const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
   const [newCfAccountId, setNewCfAccountId] = useState("");
   const [customProviderName, setCustomProviderName] = useState("");
@@ -364,6 +364,14 @@ export default function DashboardPage() {
 
   const handleAddKey = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!newKeyProvider) {
+      setFormError("Please choose a provider.");
+      return;
+    }
+    if (!newKeyModelChoice) {
+      setFormError("Please choose a model.");
+      return;
+    }
     if (!newKeyLabel.trim() || !newKeySecret.trim() || !CONTROL_API_URL) {
       setFormError("Please enter both a label and a valid API key.");
       return;
@@ -409,6 +417,8 @@ export default function DashboardPage() {
       ]);
       setNewKeyLabel("");
       setNewKeySecret("");
+      setNewKeyProvider("");
+      setNewKeyModelChoice("");
       setNewKeyCustomModel("");
       setNewCfAccountId("");
       setCustomProviderName("");
@@ -837,18 +847,11 @@ export default function DashboardPage() {
                 id="key-provider"
                 className="mt-1"
                 value={newKeyProvider}
+                placeholder="Choose Provider"
                 onChange={(val) => {
                   setNewKeyProvider(val);
-                  const defaults: Record<ProviderId, string> = {
-                    gemini: "gemini-3-flash-preview",
-                    cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
-                    grok: "grok-3-fast",
-                    groq: "openai/gpt-oss-120b",
-                    openrouter: "openrouter/free",
-                    nvidia: "nvidia/nemotron-3.5-super-vl-120b-a12b",
-                    custom: "__custom__",
-                  };
-                  setNewKeyModelChoice(defaults[val]);
+                  setNewKeyModelChoice("");
+                  setNewKeyCustomModel("");
                 }}
                 options={[
                   { value: "gemini", label: "Google Gemini" },
@@ -898,30 +901,33 @@ export default function DashboardPage() {
                 </div>
               )}
             </div>
-            <div>
-              <label
-                htmlFor="key-model"
-                className="block text-xs font-medium text-slate-600 dark:text-slate-400"
-              >
-                Model
-              </label>
-              <CustomSelect
-                id="key-model"
-                className="mt-1"
-                value={newKeyModelChoice}
-                onChange={(val) => setNewKeyModelChoice(val)}
-                options={getModelOptionsForProvider(newKeyProvider)}
-              />
-              {newKeyModelChoice === "__custom__" && (
-                <input
-                  type="text"
-                  placeholder="Enter custom model name"
-                  value={newKeyCustomModel}
-                  onChange={(e) => setNewKeyCustomModel(e.target.value)}
-                  className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+            {newKeyProvider && (
+              <div>
+                <label
+                  htmlFor="key-model"
+                  className="block text-xs font-medium text-slate-600 dark:text-slate-400"
+                >
+                  Model
+                </label>
+                <CustomSelect
+                  id="key-model"
+                  className="mt-1"
+                  value={newKeyModelChoice}
+                  placeholder="Choose Model"
+                  onChange={(val) => setNewKeyModelChoice(val)}
+                  options={getModelOptionsForProvider(newKeyProvider)}
                 />
-              )}
-            </div>
+                {newKeyModelChoice === "__custom__" && (
+                  <input
+                    type="text"
+                    placeholder="Enter custom model name"
+                    value={newKeyCustomModel}
+                    onChange={(e) => setNewKeyCustomModel(e.target.value)}
+                    className="mt-2 w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-100 dark:focus:border-indigo-400"
+                  />
+                )}
+              </div>
+            )}
             <div>
               <label
                 htmlFor="key-label"

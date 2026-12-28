@@ -9,7 +9,7 @@ interface PlaygroundViewProps {
 }
 
 export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
-  const [model, setModel] = useState("auto/fastest");
+  const [model, setModel] = useState("");
   const [customModel, setCustomModel] = useState("");
   const [virtualKey, setVirtualKey] = useState("");
   const [showVirtualKey, setShowVirtualKey] = useState(false);
@@ -20,9 +20,13 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
   const [output, setOutput] = useState<string | null>(null);
 
   const resolvedModel =
-    model === "__custom__" ? customModel.trim() || "auto/fastest" : model;
+    model === "__custom__" ? customModel.trim() : model;
 
   const runLiveRequest = async () => {
+    if (!resolvedModel) {
+      setOutput("Please choose a target model first.");
+      return;
+    }
     setLoading(true);
     setOutput(null);
     const endpoint = `${gatewayUrl.replace(/\/$/, "")}/chat/completions`;
@@ -78,6 +82,7 @@ export function PlaygroundView({ gatewayUrl }: PlaygroundViewProps) {
               id="pg-model"
               className="mt-1.5"
               value={model}
+              placeholder="Choose Model"
               onChange={(val) => setModel(val)}
               options={[
                 {
