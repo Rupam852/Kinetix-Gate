@@ -78,11 +78,7 @@ function mapLog(r: RawLogRow): ActivityLogEntry {
 function getModelOptionsForProvider(providerId: ProviderId) {
   const presets: Record<ProviderId, Array<{ value: string; label: string }>> = {
     gemini: [
-      { value: "gemini-2.5-pro", label: "gemini-2.5-pro" },
-      { value: "gemini-2.5-flash", label: "gemini-2.5-flash" },
-      { value: "gemini-2.5-flash-lite", label: "gemini-2.5-flash-lite" },
       { value: "gemini-3-flash-preview", label: "gemini-3-flash-preview" },
-      { value: "gemini-3.1-pro-preview", label: "gemini-3.1-pro-preview" },
       {
         value: "gemini-3.1-flash-lite-preview",
         label: "gemini-3.1-flash-lite-preview",
@@ -95,11 +91,6 @@ function getModelOptionsForProvider(providerId: ProviderId) {
         label: "llama-3.3-70b-instruct-fp8-fast",
       },
       { value: "@cf/openai/gpt-oss-120b", label: "gpt-oss-120b" },
-      {
-        value: "@cf/deepseek-ai/deepseek-v4.1-flash-1214",
-        label: "deepseek-v4.1-flash-1214",
-      },
-      { value: "@cf/zai-org/glm-5.3", label: "glm-5.3" },
       { value: "@cf/zai-org/glm-4.7-flash", label: "glm-4.7-flash" },
     ],
     grok: [
@@ -122,14 +113,9 @@ function getModelOptionsForProvider(providerId: ProviderId) {
         value: "nvidia/nemotron-3.5-super-vl:free",
         label: "nvidia/nemotron-3.5-super-vl:free",
       },
-      { value: "z-ai/glm-5.3:free", label: "z-ai/glm-5.3:free" },
       { value: "openai/gpt-4o-mini", label: "openai/gpt-4o-mini" },
     ],
     nvidia: [
-      {
-        value: "nvidia/nemotron-3-ultra-550b-a55b",
-        label: "nvidia/nemotron-3-ultra-550b-a55b",
-      },
       {
         value: "nvidia/nemotron-3.5-super-vl-120b-a12b",
         label: "nvidia/nemotron-3.5-super-vl-120b-a12b",
@@ -138,12 +124,6 @@ function getModelOptionsForProvider(providerId: ProviderId) {
         value: "nvidia/nemotron-3.5-lightning-30b-a3b",
         label: "nvidia/nemotron-3.5-lightning-30b-a3b",
       },
-      { value: "moonshotai/kimi-k3.1-pro", label: "moonshotai/kimi-k3.1-pro" },
-      {
-        value: "minimaxai/minimax-m3.1-flash",
-        label: "minimaxai/minimax-m3.1-flash",
-      },
-      { value: "google/gemma-3-12b-it", label: "google/gemma-3-12b-it" },
     ],
     custom: [
       { value: "gpt-4o-mini", label: "gpt-4o-mini" },
@@ -185,7 +165,7 @@ export default function DashboardPage() {
   const [showNewKeySecret, setShowNewKeySecret] = useState(false);
   const [showEditRawKey, setShowEditRawKey] = useState(false);
   const [newKeyProvider, setNewKeyProvider] = useState<ProviderId>("gemini");
-  const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-2.5-pro");
+  const [newKeyModelChoice, setNewKeyModelChoice] = useState("gemini-3-flash-preview");
   const [newKeyCustomModel, setNewKeyCustomModel] = useState("");
   const [newCfAccountId, setNewCfAccountId] = useState("");
   const [customProviderName, setCustomProviderName] = useState("");
@@ -860,12 +840,12 @@ export default function DashboardPage() {
                 onChange={(val) => {
                   setNewKeyProvider(val);
                   const defaults: Record<ProviderId, string> = {
-                    gemini: "gemini-2.5-pro",
+                    gemini: "gemini-3-flash-preview",
                     cloudflare: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
                     grok: "grok-3-fast",
                     groq: "openai/gpt-oss-120b",
                     openrouter: "openrouter/free",
-                    nvidia: "nvidia/nemotron-3-ultra-550b-a55b",
+                    nvidia: "nvidia/nemotron-3.5-super-vl-120b-a12b",
                     custom: "__custom__",
                   };
                   setNewKeyModelChoice(defaults[val]);

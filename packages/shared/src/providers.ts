@@ -30,7 +30,7 @@ export const PROVIDER_REGISTRY: Record<ProviderId, ProviderEndpointConfig> = {
     name: "Google Gemini",
     chatCompletionsUrl: () =>
       "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
-    defaultModel: "gemini-2.5-pro",
+    defaultModel: "gemini-3-flash-preview",
     costPer1MTokensUsd: 1.25,
   },
   grok: {
@@ -59,7 +59,7 @@ export const PROVIDER_REGISTRY: Record<ProviderId, ProviderEndpointConfig> = {
     name: "NVIDIA NIM",
     chatCompletionsUrl: () =>
       "https://integrate.api.nvidia.com/v1/chat/completions",
-    defaultModel: "meta/llama-3.1-70b-instruct",
+    defaultModel: "nvidia/nemotron-3.5-super-vl-120b-a12b",
     costPer1MTokensUsd: 0.8,
   },
   custom: {
