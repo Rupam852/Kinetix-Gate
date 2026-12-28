@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import type {
   ActivityLogEntry,
   ProviderSummary,
@@ -26,6 +26,10 @@ export function CommandCenterView({
   loading = false,
   view = "overview",
 }: CommandCenterViewProps) {
+  const [activityFilter, setActivityFilter] = useState<
+    "all" | "apps" | "failovers"
+  >("all");
+
   const keyNameMap = useMemo(() => {
     const map = new Map<string, string>();
     for (const vk of virtualKeys) {
@@ -33,6 +37,16 @@ export function CommandCenterView({
     }
     return map;
   }, [virtualKeys]);
+
+  const filteredLogs = useMemo(() => {
+    if (activityFilter === "apps") {
+      return logs.filter((l) => Boolean(l.virtualKeyId));
+    }
+    if (activityFilter === "failovers") {
+      return logs.filter((l) => (l.failoverHops ?? 0) > 0 || Boolean(l.recoveredFrom));
+    }
+    return logs;
+  }, [logs, activityFilter]);
 
   const totalRequests = logs.length;
   const avgLatency =
@@ -148,38 +162,62 @@ export function CommandCenterView({
           aria-labelledby="live-activity-heading"
           className="rounded-2xl border border-slate-200/90 bg-white/95 p-5 shadow-xs backdrop-blur-md dark:border-slate-800/80 dark:bg-[#0f172a]/90"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span className="live-pulse-dot h-2 w-2 rounded-full bg-emerald-500" />
-              <h2
-                id="live-activity-heading"
-                className="font-[family-name:var(--font-display)] text-base font-bold text-slate-900 dark:text-slate-50"
-              >
-                Live Activity Stream
-              </h2>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              {(
+                [
+                  { id: "all", label: `All (${logs.length})` },
+                  { id: "apps", label: "App Keys" },
+                  { id: "failovers", label: "Failovers" },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActivityFilter(tab.id)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    activityFilter === tab.id
+                      ? "bg-indigo-600 text-white shadow-xs"
+                      : "border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-800 dark:bg-[#141e36] dark:text-slate-300"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
             </div>
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
-              Masked Keys • Real-Time Telemetry
-            </span>
+
+            <div className="flex items-center gap-2.5 text-xs text-slate-500 dark:text-slate-400">
+              {totalRequests > 0 && (
+                <span>
+                  Avg <strong className="text-slate-900 dark:text-slate-100">{avgLatency} ms</strong>
+                </span>
+              )}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
+                <span className="live-pulse-dot h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                Live
+              </span>
+            </div>
           </div>
 
           <div
+            id="live-activity-heading"
             tabIndex={0}
             role="region"
-            aria-labelledby="live-activity-heading"
-            className="activity-table-wrapper mt-4 max-h-[380px] overflow-auto"
+            aria-label="Recent gateway requests"
+            className="activity-table-wrapper mt-4 max-h-[480px] overflow-auto"
           >
-            {logs.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#141e36]/40">
-                No live requests recorded yet. Send a request via API Playground
-                or /v1/chat/completions to see live logs here.
+            {filteredLogs.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50/70 px-4 py-10 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-[#141e36]/40">
+                {logs.length === 0
+                  ? "No requests recorded yet. Send a request via API Playground or your App Key to see live logs."
+                  : "No matching requests for this filter."}
               </div>
             ) : (
               <table className="activity-table w-full border-separate border-spacing-y-1.5 text-left">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-[#0f172a]">
                   <tr className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
                     <th className="px-3 py-2">Time</th>
-                    <th className="px-3 py-2">Application</th>
+                    <th className="px-3 py-2">App</th>
                     <th className="px-3 py-2">Model</th>
                     <th className="px-3 py-2">Provider</th>
                     <th className="px-3 py-2">Status</th>
@@ -188,7 +226,7 @@ export function CommandCenterView({
                   </tr>
                 </thead>
                 <tbody>
-                  {logs.map((log) => {
+                  {filteredLogs.map((log) => {
                     const recovered = Boolean(log.recoveredFrom);
                     const appName = log.virtualKeyId
                       ? keyNameMap.get(log.virtualKeyId) ?? "App Key"
@@ -205,20 +243,20 @@ export function CommandCenterView({
                           {log.timestamp}
                         </td>
                         <td
-                          data-label="Application"
+                          data-label="App"
                           className="px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100"
                         >
                           {appName}
                         </td>
                         <td
                           data-label="Model"
-                          className="px-3 py-2.5 font-mono text-xs font-medium text-slate-900 dark:text-slate-100"
+                          className="px-3 py-2.5 font-medium text-slate-800 dark:text-slate-200"
                         >
                           {log.model}
                         </td>
                         <td
                           data-label="Provider"
-                          className="px-3 py-2.5 font-medium text-slate-700 dark:text-slate-300"
+                          className="px-3 py-2.5 text-slate-600 dark:text-slate-300"
                         >
                           {log.providerRoute}
                         </td>
@@ -237,7 +275,7 @@ export function CommandCenterView({
                         </td>
                         <td
                           data-label="Latency"
-                          className="px-3 py-2.5 text-[11px] font-bold text-indigo-600 dark:text-indigo-400"
+                          className="px-3 py-2.5 text-[11px] font-semibold text-indigo-600 dark:text-indigo-400"
                         >
                           {log.latencyMs} ms
                         </td>

@@ -727,9 +727,9 @@ export default function DashboardPage() {
         "Configure dynamic load balancing and automatic 429/5xx circuit breakers",
     },
     activity: {
-      title: "Live Activity Stream",
+      title: "Live Activity",
       subtitle:
-        "Real-time telemetry across Cloudflare Edge Workers & Render nodes",
+        "Real-time request logs, latency, and failover status across your apps",
     },
     playground: {
       title: "API Playground",
