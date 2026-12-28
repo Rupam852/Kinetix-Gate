@@ -27,6 +27,7 @@ export type NavTab =
 export interface SidebarUser {
   name: string;
   email: string;
+  avatarUrl?: string | null;
   provider: "github" | "google";
   totpEnabled?: boolean;
 }
@@ -212,8 +213,17 @@ export function Sidebar({
           </div>
 
           <div className="mt-2.5 flex items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#141e36]">
-              <User className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-[#141e36]">
+              {user?.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  alt={user.name || "Profile"}
+                  referrerPolicy="no-referrer"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <User className="h-4 w-4 text-indigo-600 dark:text-indigo-400" />
+              )}
             </div>
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">
