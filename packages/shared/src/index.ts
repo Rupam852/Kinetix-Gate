@@ -23,6 +23,7 @@ export interface ApiKeyPoolEntry {
   label: string;
   providerId: ProviderId;
   maskedKey: string;
+  model?: string | null;
   environment: 'PROD' | 'BURST' | 'STAGING' | 'FALLBACK';
   rpmUsed: number;
   rpmLimit: number;

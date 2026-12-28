@@ -22,6 +22,7 @@ export const providerKeys = sqliteTable("provider_keys", {
   label: text("label").notNull(),
   encryptedKey: text("encrypted_key").notNull(), // AES-256-GCM: iv:ciphertext (base64)
   maskedKey: text("masked_key").notNull(),
+  model: text("model"),
   environment: text("environment").notNull().default("PROD"),
   rpmLimit: integer("rpm_limit").notNull().default(2000),
   weightPct: integer("weight_pct").notNull().default(25),

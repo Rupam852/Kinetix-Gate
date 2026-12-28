@@ -486,6 +486,7 @@ app.get("/api/overview", async (c) => {
       providerId: k.providerId,
       label: k.label,
       maskedKey: k.maskedKey,
+      model: k.model,
       environment: k.environment,
       rpmLimit: k.rpmLimit,
       weightPct: k.weightPct,
@@ -670,7 +671,6 @@ app.post("/api/keys", async (c) => {
   }
 
   const providerUpdates: Partial<typeof providers.$inferInsert> = {};
-  if (defaultModel) providerUpdates.defaultModel = defaultModel;
   if (providerId === "cloudflare" && cloudflareAccountId) {
     providerUpdates.baseUrl = `https://api.cloudflare.com/client/v4/accounts/${cloudflareAccountId}/ai/v1`;
   }
@@ -692,6 +692,7 @@ app.post("/api/keys", async (c) => {
       label,
       encryptedKey,
       maskedKey,
+      model: defaultModel ?? null,
       environment,
       rpmLimit,
       weightPct,
@@ -704,6 +705,7 @@ app.post("/api/keys", async (c) => {
       providerId: created.providerId,
       label: created.label,
       maskedKey: created.maskedKey,
+      model: created.model,
       environment: created.environment,
       rpmLimit: created.rpmLimit,
       weightPct: created.weightPct,
@@ -740,6 +742,8 @@ app.patch("/api/keys/:id", async (c) => {
     updates.weightPct = parsed.data.weightPct;
   if (parsed.data.isActive !== undefined)
     updates.isActive = parsed.data.isActive;
+  if (parsed.data.defaultModel !== undefined)
+    updates.model = parsed.data.defaultModel;
   if (parsed.data.rawKey) {
     updates.encryptedKey = await encryptApiKey(
       parsed.data.rawKey,
@@ -755,20 +759,15 @@ app.patch("/api/keys/:id", async (c) => {
     .returning();
 
   if (!updated) return c.json({ error: "Not found" }, 404);
-  const editProviderUpdates: Partial<typeof providers.$inferInsert> = {};
-  if (parsed.data.defaultModel) {
-    editProviderUpdates.defaultModel = parsed.data.defaultModel;
-  }
   if (
     updated.providerId === "cloudflare" &&
     parsed.data.cloudflareAccountId
   ) {
-    editProviderUpdates.baseUrl = `https://api.cloudflare.com/client/v4/accounts/${parsed.data.cloudflareAccountId}/ai/v1`;
-  }
-  if (Object.keys(editProviderUpdates).length > 0) {
     await db
       .update(providers)
-      .set(editProviderUpdates)
+      .set({
+        baseUrl: `https://api.cloudflare.com/client/v4/accounts/${parsed.data.cloudflareAccountId}/ai/v1`,
+      })
       .where(eq(providers.id, updated.providerId));
   }
   return c.json({
@@ -776,6 +775,7 @@ app.patch("/api/keys/:id", async (c) => {
     providerId: updated.providerId,
     label: updated.label,
     maskedKey: updated.maskedKey,
+    model: updated.model,
     environment: updated.environment,
     rpmLimit: updated.rpmLimit,
     weightPct: updated.weightPct,

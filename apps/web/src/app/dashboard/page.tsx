@@ -580,7 +580,9 @@ export default function DashboardPage() {
     setEditRpmLimit(entry.rpmLimit);
     setEditWeightPct(entry.weightPct);
     const currentModel =
-      rawProviders.find((p) => p.id === entry.providerId)?.defaultModel ?? "";
+      entry.model ||
+      rawProviders.find((p) => p.id === entry.providerId)?.defaultModel ||
+      "";
     const options = getModelOptionsForProvider(entry.providerId);
     const matchesPreset = options.some(
       (o) => o.value !== "__custom__" && o.value === currentModel
@@ -647,15 +649,6 @@ export default function DashboardPage() {
       setKeys((prev) =>
         prev.map((k) => (k.id === updated.id ? { ...k, ...updated } : k))
       );
-      if (resolvedEditModel) {
-        setRawProviders((prev) =>
-          prev.map((p) =>
-            p.id === updated.providerId
-              ? { ...p, defaultModel: resolvedEditModel }
-              : p
-          )
-        );
-      }
       setEditingKey(null);
     } catch (err) {
       setEditError(err instanceof Error ? err.message : "Network error");

@@ -127,7 +127,7 @@ app.post("/v1/chat/completions", async (c) => {
           : cfg.chatCompletionsUrl(process.env.CF_ACCOUNT_ID);
 
     const providerDefaultModel =
-      dbProvider?.defaultModel || cfg?.defaultModel || "gpt-4o-mini";
+      keyRow.model || dbProvider?.defaultModel || cfg?.defaultModel || "gpt-4o-mini";
 
     // On first attempt use requested model (unless auto/fastest); on cross-provider failover use provider's defaultModel
     const resolvedModel =

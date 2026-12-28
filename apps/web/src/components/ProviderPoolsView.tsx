@@ -118,7 +118,8 @@ export function ProviderPoolsView({
                       </span>
                     </div>
                     <div className="mt-1 font-mono text-[11px] text-slate-500">
-                      {k.maskedKey} • Weight {k.weightPct}%
+                      {k.maskedKey}
+                      {k.model ? ` • ${k.model}` : ""} • Weight {k.weightPct}%
                     </div>
                   </div>
                 </div>
